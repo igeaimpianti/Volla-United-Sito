@@ -192,26 +192,46 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     canonical.searchParams.delete('live');
     return {content:template.content,url:canonical.href};
   };
-  const readWidget=async match=>{
-    const key=matchKey(match);
+  const readRoundMatch=async match=>{
+    if(!Number.isInteger(match.round)||match.round<1)return null;
     const year=Number(match.date.slice(0,4))-(Number(match.date.slice(5,7))<7?1:0);
     const season=year+'-'+String(year+1).slice(-2);
+    const calendar=await fetchTuttocampo(tcOrigin+'/WidgetV2/Risultati/'+tcWidgetId+'/'+match.round+'?y='+season);
+    const rows=[...calendar.content.querySelectorAll('tr.match')].filter(item=>
+      sameTeam(item.querySelector('.team.home .team-name')?.textContent||'',match.homeTeam)&&
+      sameTeam(item.querySelector('.team.away .team-name')?.textContent||'',match.awayTeam));
+    return rows.length===1?rows[0]:null;
+  };
+  const schedules=new Map();
+  const readSchedule=async match=>{
+    const row=await readRoundMatch(match);
+    const time=row?.querySelector('.match-time .hour')?.textContent.trim()||'';
+    if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))return null;
+    let dateRow=row.previousElementSibling;
+    while(dateRow&&!dateRow.matches('tr.date'))dateRow=dateRow.previousElementSibling;
+    const label=dateRow?.querySelector('td span')?.textContent.toLowerCase()||'';
+    const parts=label.match(/\b(\d{1,2})\s+(\p{L}+)\b/u);
+    const months='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+    const month=parts?months.indexOf(parts[2])+1:0;
+    if(!month)return null;
+    const [calendarYear,calendarMonth]=match.date.split('-').map(Number);
+    const seasonYear=calendarYear-(calendarMonth<7?1:0);
+    const year=seasonYear+(month<7?1:0);
+    const day=Number(parts[1]);
+    const date=new Date(Date.UTC(year,month-1,day));
+    if(date.getUTCDate()!==day||date.getUTCMonth()!==month-1)return null;
+    return {date:date.toISOString().slice(0,10),time};
+  };
+  const readWidget=async match=>{
+    const key=matchKey(match);
     let row=null;
     let url=matchUrls.get(key);
-    if(Number.isInteger(match.round)&&match.round>0){
-      try{
-        const calendar=await fetchTuttocampo(tcOrigin+'/WidgetV2/Risultati/'+tcWidgetId+'/'+match.round+'?y='+season);
-        const rows=[...calendar.content.querySelectorAll('tr.match')].filter(item=>
-          sameTeam(item.querySelector('.team.home .team-name')?.textContent||'',match.homeTeam)&&
-          sameTeam(item.querySelector('.team.away .team-name')?.textContent||'',match.awayTeam));
-        if(rows.length===1){
-          row=rows[0];
-          const href=row.querySelector('.details a.info')?.getAttribute('href')||'';
-          const path=href.match(/^https:\/\/www\.tuttocampo\.it\/(?:\d{4}-\d{2}\/)?(Partita\/\d+\.\d+_CP\.P\.B)(?:\?|$)/i)?.[1];
-          if(!url&&path)url=tcOrigin+'/'+path;
-        }
-      }catch(err){console.warn('Calendario Tuttocampo:',err);}
-    }
+    try{
+      row=await readRoundMatch(match);
+      const href=row?.querySelector('.details a.info')?.getAttribute('href')||'';
+      const path=href.match(/^https:\/\/www\.tuttocampo\.it\/(?:\d{4}-\d{2}\/)?(Partita\/\d+\.\d+_CP\.P\.B)(?:\?|$)/i)?.[1];
+      if(!url&&path)url=tcOrigin+'/'+path;
+    }catch(err){console.warn('Calendario Tuttocampo:',err);}
     const widgetUrl=tcOrigin+'/WidgetV2/Partita/'+tcWidgetId;
     const readPage=async address=>{
       const page=await fetchTuttocampo(address);
@@ -318,10 +338,24 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const data=await response.json();
       const rows=(data.firstTeam&&data.firstTeam.fullCalendar)||[];
       const now=Date.now();
-      const matches=rows.filter(m=>(volla(m.homeTeam)||volla(m.awayTeam))&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||''))
-        .map(match=>({match,start:kickoff(match)}))
+      const fixtures=rows.filter(m=>(volla(m.homeTeam)||volla(m.awayTeam))&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||''))
+        .map(match=>({match,start:kickoff({...match,...schedules.get(matchKey(match))})}))
         .filter(({match,start})=>Number.isFinite(start)&&!/rinviat|postpon|annullat|cancel/i.test([match.status,match.venue,match.score].join(' ')))
         .sort((a,b)=>a.start-b.start);
+      const upcoming=fixtures.find(game=>game.start>now&&!completed(game.match.score));
+      if(upcoming){
+        try{
+          const schedule=await readSchedule(upcoming.match);
+          if(schedule)schedules.set(matchKey(upcoming.match),schedule);
+        }catch(err){console.warn('Orario Tuttocampo:',err);}
+      }
+      const matches=fixtures.map(game=>{
+        const schedule=schedules.get(matchKey(game.match));
+        if(!schedule)return game;
+        Object.assign(game.match,schedule);
+        game.match.dateLabel=schedule.date.split('-').reverse().join('/');
+        return {match:game.match,start:kickoff(game.match)};
+      }).sort((a,b)=>a.start-b.start);
       const previous=matches.findLast(game=>game.start<=now);
       const today=romeDate.format(now);
       const candidate=matches.find(game=>game.match.date===today&&!completed(game.match.score))||
@@ -342,7 +376,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       if(currentWidget?.finished)candidate.match.score=currentWidget.score;
       updateResults(rows,now);
       renderMatchReplays(rows,now);
-      const awaitingResult=previous&&!completed(previous.match.score);
+      const awaitingResult=previous&&now-previous.start<4*60*60*1000&&!completed(previous.match.score);
       const live=currentWidget&&!currentWidget.finished?currentWidget:null;
       liveOnScreen=live;
       liveStream.hidden=!live;

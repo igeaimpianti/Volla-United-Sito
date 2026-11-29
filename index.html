@@ -120,35 +120,34 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
   let target=null,activeId='';
   const volla=name=>/VOLLA\s*UNITED/i.test(String(name||''));
   const completed=score=>/^\s*\d+\s*[-–:]\s*\d+\s*$/.test(String(score||''));
-  const logo=(name)=>{
+  const localLogo=name=>{
+    if(volla(name))return '/assets/logo.webp';
+    if(/\bMARCHESA\b/i.test(name))return '/assets/ac-marchesa-logo.png';
+    if(/CAPRESE|GERMANO\s+BLADIER/i.test(name))return '/assets/caprese-logo.svg';
+    if(/MASSA\s*LUBRENSE/i.test(name))return '/assets/massa-lubrense-transparent.png?v=20261115-4';
+    return '';
+  };
+  const logo=(name,remote)=>{
     const panel=document.createElement('div');
-    if(volla(name)){
-      const img=document.createElement('img');img.src='assets/logo.webp';img.alt='Volla United';panel.appendChild(img);
-    }else if(/\bMARCHESA\b/i.test(String(name||''))){
+    const badge=document.createElement('div');
+    badge.className='united-opponent-badge';
+    badge.textContent='⚽';
+    const local=localLogo(name||'');
+    if(local||remote){
       const img=document.createElement('img');
-      img.src='/assets/ac-marchesa-logo.png';
-      img.alt='Stemma A.C. Marchesa';
+      img.src=local||remote;
+      img.alt='Stemma '+name;
       img.style.background='transparent';
+      img.onerror=()=>{
+        if(local&&remote&&img.getAttribute('src')===local)img.src=remote;
+        else img.replaceWith(badge);
+      };
       panel.appendChild(img);
-    }else if(/CAPRESE|GERMANO\s+BLADIER/i.test(String(name||''))){
-      const img=document.createElement('img');
-      img.src='/assets/caprese-logo.svg';
-      img.alt='Stemma ASD Germano Bladier Caprese';
-      img.style.background='transparent';
-      panel.appendChild(img);
-    }else if(/MASSA\s*LUBRENSE/i.test(String(name||''))){
-      const img=document.createElement('img');
-      img.src='/assets/massa-lubrense-transparent.png?v=20261115-4';
-      img.style.background='transparent';
-      img.alt='Stemma ASD Massa Lubrense Calcio';
-      img.loading='eager';
-      img.referrerPolicy='no-referrer';
-      img.onerror=()=>{const badge=document.createElement('div');badge.className='united-opponent-badge';badge.textContent='⚽';img.replaceWith(badge)};
-      panel.appendChild(img);
-    }else{
-      const badge=document.createElement('div');badge.className='united-opponent-badge';badge.textContent='⚽';panel.appendChild(badge);
-    }
-    const title=document.createElement('strong');title.textContent=name||'AVVERSARIO DA CONFERMARE';panel.appendChild(title);return panel;
+    }else panel.appendChild(badge);
+    const title=document.createElement('strong');
+    title.textContent=name||'AVVERSARIO DA CONFERMARE';
+    panel.appendChild(title);
+    return panel;
   };
   const romeDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'});
   const resultsStage=document.getElementById('vu-results-stage');
@@ -192,6 +191,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     canonical.searchParams.delete('live');
     return {content:template.content,url:canonical.href};
   };
+  const teamLogos=new Map();
   const readRoundMatch=async match=>{
     if(!Number.isInteger(match.round)||match.round<1)return null;
     const year=Number(match.date.slice(0,4))-(Number(match.date.slice(5,7))<7?1:0);
@@ -200,7 +200,15 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     const rows=[...calendar.content.querySelectorAll('tr.match')].filter(item=>
       sameTeam(item.querySelector('.team.home .team-name')?.textContent||'',match.homeTeam)&&
       sameTeam(item.querySelector('.team.away .team-name')?.textContent||'',match.awayTeam));
-    return rows.length===1?rows[0]:null;
+    if(rows.length!==1)return null;
+    const row=rows[0];
+    for(const [side,name] of [['home',match.homeTeam],['away',match.awayTeam]]){
+      const src=row.querySelector('.team.'+side+' img')?.getAttribute('src')||'';
+      if(/^https:\/\/b2-content\.tuttocampo\.it\/Teams\/\d+\/\d+\.png(?:\?v=\d+)?$/i.test(src)){
+        teamLogos.set(teamKey(name),src);
+      }
+    }
+    return row;
   };
   const schedules=new Map();
   const readSchedule=async match=>{
@@ -394,9 +402,11 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
         kicker.textContent='⚽ PRIMA SQUADRA · PROMOZIONE CAMPANIA · GIRONE B';
         target=null;activeId='';return;
       }
-      const id=next.date+'|'+next.time+'|'+next.homeTeam+'|'+next.awayTeam;
+      const homeLogo=teamLogos.get(teamKey(next.homeTeam));
+      const awayLogo=teamLogos.get(teamKey(next.awayTeam));
+      const id=[next.date,next.time,next.homeTeam,next.awayTeam,homeLogo,awayLogo].join('|');
       if(id!==activeId){
-        versus.replaceChildren(logo(next.homeTeam),document.createElement('b'),logo(next.awayTeam));
+        versus.replaceChildren(logo(next.homeTeam,homeLogo),document.createElement('b'),logo(next.awayTeam,awayLogo));
         versus.children[1].textContent='VS';
         const when=new Date(selected.start);
         const dateLabel=when.toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'long',day:'numeric',month:'long',year:'numeric'});

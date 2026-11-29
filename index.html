@@ -124,6 +124,12 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     const panel=document.createElement('div');
     if(volla(name)){
       const img=document.createElement('img');img.src='assets/logo.webp';img.alt='Volla United';panel.appendChild(img);
+    }else if(/\bMARCHESA\b/i.test(String(name||''))){
+      const img=document.createElement('img');
+      img.src='/assets/ac-marchesa-logo.png';
+      img.alt='Stemma A.C. Marchesa';
+      img.style.background='transparent';
+      panel.appendChild(img);
     }else if(/CAPRESE|GERMANO\s+BLADIER/i.test(String(name||''))){
       const img=document.createElement('img');
       img.src='/assets/caprese-logo.svg';

@@ -33,26 +33,46 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Generate published news and social previews
-        run: node scripts/build-news-seo.mjs
-      - name: Fill and repair on-page SEO metadata
-        run: python3 scripts/optimize_seo.py
-      - name: Build sitemap from public pages
-        run: python3 scripts/generate_sitemap.py
-      - name: Commit only when sitemap changes
+      - name: Generate and publish SEO updates from current main
         id: commit
+        shell: bash
         run: |
-          git add -- sitemap.xml notizie/
-          git add -u -- "*.html"
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "seo: update sitemap and page SEO automatically [skip ci]"
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          for attempt in 1 2 3 4 5; do
+            # The event SHA may be out of date by the time the queued job starts.
+            git fetch --no-tags origin refs/heads/main
+            base=$(git rev-parse FETCH_HEAD)
+            git reset --hard "$base"
+
+            node scripts/build-news-seo.mjs
+            python3 scripts/optimize_seo.py
+            python3 scripts/generate_sitemap.py
+
+            git add -- sitemap.xml notizie/
+            git add -u -- "*.html"
+            if git diff --cached --quiet; then
+              git fetch --no-tags origin refs/heads/main
+              if [[ $(git rev-parse FETCH_HEAD) == "$base" ]]; then
+                echo "changed=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            else
+              git commit -m "seo: update sitemap and page SEO automatically [skip ci]"
+              if git push origin HEAD:refs/heads/main; then
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              git fetch --no-tags origin refs/heads/main
+              if [[ $(git rev-parse FETCH_HEAD) == "$base" ]]; then
+                echo "::error::Could not push SEO updates; main did not advance."
+                exit 1
+              fi
+            fi
+            echo "main advanced during generation (attempt $attempt); regenerating from its latest commit."
+          done
+          echo "::error::main kept changing; SEO updates were not pushed."
+          exit 1
       - name: Request GitHub Pages rebuild of updated sitemap
         if: steps.commit.outputs.changed == 'true'
         env:

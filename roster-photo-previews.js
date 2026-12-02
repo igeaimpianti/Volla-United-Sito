@@ -14,6 +14,8 @@ const getRows=()=>{
   const roster=fallbackByPath[location.pathname]?.constructor===Object ? fallbackByPath[location.pathname]:null;
   return [...document.querySelectorAll(rosterScope)].flatMap(row=>{
     const cells=[...row.cells];if(cells.length<2)return [];
+    const live=row.closest('table[data-vu-roster]');
+    if(live){const cell=row.querySelector('.vu-live-name'),link=cell?.querySelector('a[href]');const id=link&&new URL(link.href).searchParams.get('player');return id&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)?[[id,cell]]:[];}
     const numbered=cells.length===5&&/^\d+$/.test(cells[0].textContent.trim());
     const cell=cells[numbered?1:0],link=cell.querySelector('a[href]');
     if(link){const u=new URL(link.href),id=u.searchParams.get('player');

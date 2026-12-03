@@ -21,6 +21,8 @@
     let count = 0;
     for (const row of state.body.rows) {
       row.hidden = !!role && row.dataset.role !== role;
+      if (row.hidden) row.style.setProperty('display', 'none', 'important');
+      else row.style.removeProperty('display');
       if (!row.hidden) count++;
     }
     for (const button of state.bar.children) button.setAttribute('aria-pressed', String(button.dataset.role === role));

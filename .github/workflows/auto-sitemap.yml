@@ -7,6 +7,8 @@ on:
       - '**/*.html'
       - 'scripts/generate_sitemap.py'
       - 'scripts/build-news-seo.mjs'
+      - 'scripts/build-team-directory.py'
+      - 'scripts/check-public-seo.py'
       - 'scripts/optimize_seo.py'
       - '.github/workflows/auto-sitemap.yml'
   schedule:
@@ -47,7 +49,9 @@ jobs:
 
             node scripts/build-news-seo.mjs
             python3 scripts/optimize_seo.py
+            python3 scripts/build-team-directory.py
             python3 scripts/generate_sitemap.py
+            python3 scripts/check-public-seo.py
 
             git add -- sitemap.xml notizie/
             git add -u -- "*.html"

@@ -20,3 +20,21 @@ table[data-vu-roster] .vu-birth-year{display:block;color:inherit;opacity:.76;fon
 }
 .vu-live-filter button[data-role="J"]{flex-basis:50px}
 .main .tabs[hidden]{display:none!important}
+
+/* Live roster: override legacy category-specific !important grid rules. */
+#rosa table[data-vu-roster] tbody tr.vu-live-player[hidden],
+#rosa-juniores table[data-vu-roster] tbody tr.vu-live-player[hidden],
+#match-panel table[data-vu-roster] tbody tr.vu-live-player[hidden],
+table[data-vu-roster] tbody tr.vu-live-player[hidden]{display:none!important}
+@media(max-width:650px){
+.vu-live-filter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.vu-live-filter button{min-width:0;padding:8px 2px}
+.vu-live-filter button[data-role="X"]{grid-column:span 2}
+#rosa table[data-vu-roster],#rosa-juniores table[data-vu-roster],#match-panel table[data-vu-roster]{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed!important}
+#rosa table[data-vu-roster] tbody tr.vu-live-player:not([hidden]),#rosa-juniores table[data-vu-roster] tbody tr.vu-live-player:not([hidden]),#match-panel table[data-vu-roster] tbody tr.vu-live-player:not([hidden]){display:table-row!important}
+table[data-vu-roster] th:first-child{width:12%}
+table[data-vu-roster] th:last-child{width:28%}
+#rosa table[data-vu-roster] tbody tr.vu-live-player td,#rosa-juniores table[data-vu-roster] tbody tr.vu-live-player td,#match-panel table[data-vu-roster] tbody tr.vu-live-player td{display:table-cell!important;padding:12px 4px!important;vertical-align:middle!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#rosa table[data-vu-roster] tbody tr.vu-live-player td.vu-player-with-preview,#rosa-juniores table[data-vu-roster] tbody tr.vu-live-player td.vu-player-with-preview,#match-panel table[data-vu-roster] tbody tr.vu-live-player td.vu-player-with-preview{padding-inline-start:44px!important}
+table[data-vu-roster] .vu-roster-preview{width:36px;height:36px;border-radius:7px}
+}

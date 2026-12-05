@@ -139,6 +139,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
   const localLogo=name=>{
     if(volla(name))return '/assets/logo.webp';
     if(/\bMARCHESA\b/i.test(name))return '/assets/ac-marchesa-logo.png';
+    if(['BOCAACADEMY','BAPORTICI'].includes(teamKey(String(name||''))))return '/assets/ba-portici-2021.webp';
     if(/CAPRESE|GERMANO\s+BLADIER/i.test(name))return '/assets/caprese-logo.svg';
     if(/MASSA\s*LUBRENSE/i.test(name))return '/assets/massa-lubrense-transparent.png?v=20261115-4';
     return '';
@@ -189,6 +190,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     .replace(/[^A-Z0-9]/g,'').replace(/20\d{2}$/,'');
   const sameTeam=(left,right)=>{
     const a=teamKey(left),b=teamKey(right);
+    if((a==='BOCAACADEMY'&&b==='BAPORTICI')||(a==='BAPORTICI'&&b==='BOCAACADEMY'))return true;
     return Boolean(a&&b&&(a===b||Math.min(a.length,b.length)>=10&&(a.startsWith(b)||b.startsWith(a))));
   };
   const matchKey=match=>[match.date,match.round,match.homeTeam,match.awayTeam].join('|');

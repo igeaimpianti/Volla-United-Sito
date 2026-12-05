@@ -29,15 +29,45 @@ const trailingScore = source.match(/\s+(\d+\s*[-–:]\s*\d+)$/);
 const title = match ? match.homeTeam + ' – ' + match.awayTeam : source.slice(0, trailingScore?.index ?? source.length);
 const score = (match?.score || trailingScore?.[1] || '').replace(/\s*[-–:]\s*/g, '–');
 const date = match?.dateLabel || (match?.date || '').split('-').reverse().join('/') || ({'7nkCN8hrc5I':'22/11/2026','A73uuBain-Y':'29/11/2026'}[id] || '');
-const row=document.createElement('a');row.className='tv-row vu-video-row';row.href=a.href;const img=document.createElement('img');img.src=covers[id]||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.alt='';img.loading='lazy';const label=document.createElement('span');label.textContent=title.replace(/VOLLA UNITED(?: 2024)?/gi,'VOLLA UNITED').replace(/▶/g,'').trim();if(date){const small=document.createElement('small');small.textContent=date;label.append(small);}const frame=document.createElement('div');frame.className='vu-cover-frame';frame.append(img);row.append(frame,label);
-if (score) {
-  const result = document.createElement('strong');
-  result.className = 'vu-final-score';
-  result.textContent = score;
-  row.append(result);
+const row=document.createElement('a');row.className='tv-row vu-video-row';row.href=a.href;const img=document.createElement('img');img.src=covers[id]||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.alt='';img.loading='lazy';const frame = document.createElement('div');
+frame.className = 'vu-cover-frame';
+frame.append(img);
+const details = document.createElement('div');
+details.className = 'vu-match-details';
+const teams = title.replace(/^Highlights\s+/i, '').replace(/VOLLA UNITED(?: 2024)?/gi, 'VOLLA UNITED').toUpperCase().split(' – ');
+const goals = score.split('–');
+teams.forEach((team, index) => {
+  const line = document.createElement('div');
+  line.className = 'vu-team-line';
+  const name = document.createElement('b');
+  name.textContent = team;
+  line.append(name);
+  if (goals[index]) {
+    const value = document.createElement('strong');
+    value.textContent = goals[index];
+    line.append(value);
+  }
+  details.append(line);
+});
+if (date) {
+  const stamp = document.createElement('small');
+  stamp.textContent = date;
+  details.append(stamp);
 }
-row.hidden=node.hidden;node.replaceWith(row);}}new MutationObserver(decorate).observe(list,{childList:true});decorate();})();</script><style>.tv-shell .match-replays-grid{display:flex!important;flex-direction:column;gap:0}.tv-shell a.tv-row.vu-video-row{display:grid!important;grid-template-columns:160px minmax(0,1fr);justify-content:start!important;align-items:center;gap:20px!important;width:100%;padding:14px 0!important;color:#fff!important;text-align:left!important}.tv-shell a.tv-row.vu-video-row[hidden]{display:none!important}.tv-shell a.vu-video-row img{width:160px!important;height:200px!important;aspect-ratio:4/5!important;object-fit:contain!important;object-position:center!important;background:#19191c;border-radius:6px;margin:0!important}.tv-shell a.vu-video-row>span{justify-self:start!important;color:#fff!important;font-size:17px;font-weight:800;line-height:1.4}.tv-shell a.vu-video-row small{color:#aaa!important;font-size:13px;margin-top:6px}.tv-shell a.vu-video-row:hover>span{color:#ef2948!important}@media(max-width:600px){.tv-shell a.tv-row.vu-video-row{grid-template-columns:100px minmax(0,1fr);gap:12px!important}.tv-shell a.vu-video-row img{width:100px!important;height:125px!important}.tv-shell a.vu-video-row>span{font-size:14px}}</style><style>.tv-shell a.tv-row.vu-video-row{grid-template-columns:160px minmax(0,1fr)!important;justify-items:start!important}.tv-shell a.vu-video-row img{display:block!important;box-sizing:border-box!important;width:160px!important;height:240px!important;max-width:none!important;max-height:none!important;aspect-ratio:2/3!important;object-fit:contain!important;object-position:center!important;background:transparent!important;padding:0!important;align-self:center!important}.tv-shell a.vu-video-row>span{margin:0!important;text-align:left!important}@media(max-width:600px){.tv-shell a.tv-row.vu-video-row{grid-template-columns:100px minmax(0,1fr)!important}.tv-shell a.vu-video-row img{width:100px!important;height:150px!important}}</style><style>.tv-shell a.tv-row.vu-video-row{grid-template-columns:160px minmax(0,1fr)!important;grid-template-rows:200px!important;min-height:0!important;align-items:center!important}.tv-shell a.vu-video-row .vu-cover-frame{display:flex;width:160px;height:200px;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;background:#19191c}.tv-shell a.vu-video-row .vu-cover-frame img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important}@media(max-width:600px){.tv-shell a.tv-row.vu-video-row{grid-template-columns:100px minmax(0,1fr)!important;grid-template-rows:125px!important}.tv-shell a.vu-video-row .vu-cover-frame{width:100px;height:125px}}</style><style>
-.tv-shell a.tv-row.vu-video-row{grid-template-columns:160px minmax(0,1fr) max-content!important}
-.vu-final-score{justify-self:end;white-space:nowrap;font-size:20px;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.tv-shell a.tv-row.vu-video-row{grid-template-columns:100px minmax(0,1fr) max-content!important}.vu-final-score{font-size:16px}}
+row.setAttribute('aria-label', [title, score, date].filter(Boolean).join(', '));
+row.append(frame, details);
+row.hidden=node.hidden;node.replaceWith(row);}}new MutationObserver(decorate).observe(list,{childList:true});decorate();})();</script><style>
+.tv-shell .match-replays-grid{display:flex;flex-direction:column;gap:0}
+.tv-shell a.tv-row.vu-video-row{display:grid!important;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:20px;padding:14px 0;color:#fff!important}
+.tv-shell a.tv-row.vu-video-row[hidden]{display:none!important}
+.vu-cover-frame img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
+.vu-team-line{display:grid;grid-template-columns:minmax(0,1fr) 3ch;align-items:baseline;gap:10px;font-size:16px;line-height:1.4}
+.vu-team-line+.vu-team-line{margin-top:4px}
+.vu-team-line strong{text-align:right;font-variant-numeric:tabular-nums}
+.vu-match-details small{color:#aaa;font-size:13px;font-weight:400;margin-top:8px}
+@media(max-width:600px){
+  .tv-shell a.tv-row.vu-video-row{grid-template-columns:72px minmax(0,1fr);gap:14px;padding:12px 0}
+  .vu-team-line{font-size:14px}
+  .vu-match-details small{font-size:12px}
+}
 </style><script src="/youth-navigation.js?v=20261203-nav"></script></body></html>

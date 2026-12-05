@@ -31,7 +31,10 @@ const score = (match?.score || trailingScore?.[1] || '').replace(/\s*[-–:]\s*/
 const date = match?.dateLabel || (match?.date || '').split('-').reverse().join('/') || ({'7nkCN8hrc5I':'22/11/2026','A73uuBain-Y':'29/11/2026'}[id] || '');
 const row=document.createElement('a');row.className='tv-row vu-video-row';row.href=a.href;const img=document.createElement('img');img.src=covers[id]||'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.alt='';img.loading='lazy';const frame = document.createElement('div');
 frame.className = 'vu-cover-frame';
-frame.append(img);
+const play = document.createElement('span');
+play.className = 'vu-play';
+play.setAttribute('aria-hidden', 'true');
+frame.append(img, play);
 const details = document.createElement('div');
 details.className = 'vu-match-details';
 const teams = title.replace(/^Highlights\s+/i, '').replace(/VOLLA UNITED(?: 2024)?/gi, 'VOLLA UNITED').toUpperCase().split(' – ');
@@ -54,12 +57,22 @@ if (date) {
   stamp.textContent = date;
   details.append(stamp);
 }
-row.setAttribute('aria-label', [title, score, date].filter(Boolean).join(', '));
+row.setAttribute('aria-label', ['Riproduci su YouTube', title, score, date].filter(Boolean).join(', '));
 row.append(frame, details);
 row.hidden=node.hidden;node.replaceWith(row);}}new MutationObserver(decorate).observe(list,{childList:true});decorate();})();</script><style>
 .tv-shell .match-replays-grid{display:flex;flex-direction:column;gap:0}
 .tv-shell a.tv-row.vu-video-row{display:grid!important;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:20px;padding:14px 0;color:#fff!important}
 .tv-shell a.tv-row.vu-video-row[hidden]{display:none!important}
+.vu-cover-frame{position:relative}
+.vu-cover-frame .vu-play{
+  position:absolute;right:-5px;bottom:7px;display:flex;align-items:center;justify-content:center;gap:4px;
+  width:36px;height:24px;border:1px solid #ffffff85;border-radius:20px;
+  background:#18181c;box-shadow:0 2px 6px #0009;pointer-events:none
+}
+.vu-play::before{content:'';width:12px;height:17px;background:url('/assets/logo.webp') center/contain no-repeat}
+.vu-play::after{content:'';border-block:5px solid transparent;border-left:8px solid white}
+.vu-video-row:focus-visible .vu-play{background:#bd1030}
+@media(hover:hover){.vu-video-row:hover .vu-play{background:#bd1030}}
 .vu-cover-frame img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}
 .vu-team-line{display:grid;grid-template-columns:minmax(0,1fr) 3ch;align-items:baseline;gap:10px;font-size:16px;line-height:1.4}
 .vu-team-line+.vu-team-line{margin-top:4px}

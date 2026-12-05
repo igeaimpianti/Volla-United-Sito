@@ -55,10 +55,18 @@ else if(query){
    link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Condividi su '+label);link.title=label;
    link.innerHTML=iconSvg(kind);return link;
   };
-  links.append(
-   makeLink('WhatsApp','https://api.whatsapp.com/send?text='+encodeURIComponent(articleUrl),'whatsapp'),
-   makeLink('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(articleUrl),'facebook')
-  );
+  const whatsappUrl=url=>'https://api.whatsapp.com/send?text='+encodeURIComponent(url);
+  const readableUrl=new URL('/news.html',location.origin);
+  readableUrl.searchParams.set('articolo',item.slug||item.id);
+  const sharePageReady=pageSlug && document.querySelector('meta[property="og:title"][content]');
+  const whatsapp=makeLink('WhatsApp',whatsappUrl(sharePageReady?articleUrl:readableUrl.href),'whatsapp');
+  if(!sharePageReady){
+   // Non condividere l'indirizzo statico prima che la pagina con l'anteprima sia pubblicata.
+   fetch(articleUrl,{method:'HEAD',cache:'no-cache'}).then(response=>{
+    if(response.ok)whatsapp.href=whatsappUrl(articleUrl);
+   }).catch(()=>{});
+  }
+  links.append(whatsapp,makeLink('Facebook','https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(articleUrl),'facebook'));
   // Carica in anticipo la copertina così iOS può condividere un vero file
   // quando il lettore tocca Instagram/TikTok (la condivisione richiede un gesto utente).
   const photoUrl=item.cover_url||(item.image_urls||[])[0]||null;

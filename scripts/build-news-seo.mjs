@@ -2,6 +2,12 @@
 // Eseguire: node scripts/build-news-seo.mjs
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
+import {createHash} from 'node:crypto';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+
+const exec = promisify(execFile);
 
 // Social previews are generated as static HTML for WhatsApp and other crawlers.
 const origin = 'https://www.vollaunitedacademy.com';
@@ -52,12 +58,71 @@ async function getPublishedNews() {
   return all.filter(item => isSlug(item.slug || item.id));
 }
 
-function metadata(item) {
+// A compact JPEG for WhatsApp/Open Graph, not the original article cover.
+const socialDirectory = 'notizie/social';
+const socialDefault = origin + '/assets/volla-google-logo-1200.png';
+const maxCoverBytes = 16_000_000;
+async function socialPreview(item) {
+  const cover = item.cover_url || item.image_urls?.[0];
+  if (!cover) return socialDefault;
+  let source;
+  try { source = new URL(cover); } catch { return socialDefault; }
+  // Download only published images in this site's public news bucket.
+  if(source.origin !== api || !source.pathname.startsWith('/storage/v1/object/public/volla-news/')) {
+    return source.protocol === 'https:' ? source.href : socialDefault;
+  }
+  const key = createHash('sha256').update('v1:' + source.href).digest('hex').slice(0,24);
+  const filename = path.join(socialDirectory, key + '.jpg');
+  const publicUrl = origin + '/' + filename;
+  try {
+    const cached = await fs.stat(filename);
+    if(cached.isFile() && cached.size > 0 && cached.size < 500_000) return publicUrl;
+  } catch (error) {
+    if(error.code !== 'ENOENT') throw error;
+  }
+  const scratch = await fs.mkdtemp(path.join(os.tmpdir(), 'vu-social-'));
+  try {
+    const response = await fetch(source, {redirect:'error', signal:AbortSignal.timeout(12_000)});
+    const type = response.headers.get('content-type')?.split(';')[0];
+    const extensions = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+    if(!response.ok || !extensions[type] || !response.body ||
+       Number(response.headers.get('content-length')) > maxCoverBytes) throw new Error('Copertina non disponibile o non supportata');
+    const parts = [];
+    let size = 0;
+    for await(const part of response.body) {
+      size += part.length;
+      if(size > maxCoverBytes) throw new Error('Copertina troppo grande');
+      parts.push(part);
+    }
+    const input = path.join(scratch, 'cover.' + extensions[type]);
+    const output = path.join(scratch, 'preview.jpg');
+    await fs.writeFile(input,Buffer.concat(parts,size));
+    for (const quality of [86,74,62,50,40]) {
+      await exec('convert',[
+        '-limit','memory','128MiB','-limit','map','256MiB','-limit','disk','512MiB','-limit','thread','2',
+        input + '[0]','-auto-orient','-strip','-resize','1200x1200>',
+        '-background','white','-alpha','remove','-alpha','off',
+        '-gravity','center','-extent','300x75<','-interlace','Plane','-quality',String(quality),output
+      ],{timeout:15_000});
+      const result = await fs.readFile(output);
+      if(result.length > 0 && result.length < 500_000) {
+        await fs.writeFile(filename,result);
+        return publicUrl;
+      }
+    }
+    throw new Error('Anteprima oltre il limite di peso');
+  } catch (error) {
+    if(error.code === 'ENOENT') throw error;
+    console.warn('Copertina social non disponibile per ' + (item.slug || item.id) + ': ' + error.message.split('\n')[0]);
+    return socialDefault;
+  } finally { await fs.rm(scratch,{recursive:true,force:true}); }
+}
+
+function metadata(item, previewImage) {
   const url = origin + articlePath(item);
   const title = item.title + ' | Volla United Academy';
   const desc = (item.excerpt || item.content || '').replace(/\s+/g,' ').slice(0,155);
   const image = item.cover_url || item.image_urls?.[0];
-  const previewImage = image || origin + '/assets/volla-google-logo-1200.png';
   const date = iso(item.published_at || item.created_at);
   const modified = iso(item.updated_at || item.published_at || item.created_at);
   const structured = {
@@ -87,7 +152,7 @@ function metadata(item) {
     '<title>' + escapeHtml(title) + '</title>';
 }
 
-function htmlArticle(item, template) {
+function htmlArticle(item, template, previewImage) {
   const cover = item.cover_url || item.image_urls?.[0];
   const initialContent =
     '<article class="single">' +
@@ -105,7 +170,7 @@ function htmlArticle(item, template) {
     .replace(/<link\b[^>]*\brel="canonical"[^>]*>/gi, '')
     .replace(/<meta\b[^>]*\b(?:name="(?:description|googlebot|twitter:[^"]+)"|property="(?:og|article):[^"]+")[^>]*>/gi, '')
     .replace(/<script\b[^>]*\btype="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi, '');
-  return (head + metadata(item) + template.slice(headEnd))
+  return (head + metadata(item, previewImage) + template.slice(headEnd))
     .replace('id="news" class="grid news-list"', 'id="news" class="single"')
     .replace(archive, () => initialContent)
     .replace('<body>', '<body class="article-view">');
@@ -118,12 +183,12 @@ if (!archive.test(template)) throw new Error('Segnaposto archivio news mancante'
 const cards = all.map(archiveCard).join('') || '<p>Le notizie ufficiali saranno pubblicate qui a breve.</p>';
 await fs.writeFile('news.html', template.replace(archive, () => '<!-- news:archive -->' + cards + '<!-- /news:archive -->'));
 const directory = 'notizie';
-await fs.mkdir(directory,{recursive:true});
+await fs.mkdir(socialDirectory,{recursive:true});
 const generated = new Set();
 for(const item of all) {
   const filename = (item.slug || item.id) + '.html';
   generated.add(filename);
-  await fs.writeFile(path.join(directory, filename),htmlArticle(item,template));
+  await fs.writeFile(path.join(directory, filename),htmlArticle(item,template,await socialPreview(item)));
 }
 // Elimina esclusivamente le pagine marcate da questo generatore, non gli altri file.
 for(const name of await fs.readdir(directory)){

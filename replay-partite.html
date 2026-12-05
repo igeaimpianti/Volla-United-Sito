@@ -61,12 +61,14 @@ row.hidden=node.hidden;node.replaceWith(row);}}new MutationObserver(decorate).ob
 .tv-shell a.tv-row.vu-video-row{display:grid!important;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:20px;padding:14px 0;color:#fff!important}
 .tv-shell a.tv-row.vu-video-row[hidden]{display:none!important}
 .tv-row .vu-play{
-  margin-left:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:4px;
-  width:36px;height:24px;border:1px solid #ffffff85;border-radius:20px;
-  background:#18181c;box-shadow:0 2px 6px #0009;pointer-events:none
+  --crest-height:56px;
+  margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  padding:4px 13px 4px 9px;border:1px solid #62626a;border-radius:12px;
+  background:#18181c;pointer-events:none
 }
-.vu-play::before{content:'';width:12px;height:17px;background:url('/assets/logo.webp') center/contain no-repeat}
-.vu-play::after{content:'';border-block:5px solid transparent;border-left:8px solid white}
+.vu-play::before{content:'';height:var(--crest-height);aspect-ratio:329/500;background:url('/assets/logo.webp') center/contain no-repeat}
+.vu-play::after{content:'';border-block:8px solid transparent;border-left:13px solid #fff}
+@media(max-width:600px){.tv-row .vu-play{--crest-height:44px;gap:9px;padding:3px 10px 3px 7px}}
 .tv-row:focus-visible .vu-play{background:#bd1030}
 @media(hover:hover){.tv-row:hover .vu-play{background:#bd1030}}
 .vu-cover-frame img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:contain}

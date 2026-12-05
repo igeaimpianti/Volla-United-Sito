@@ -215,9 +215,20 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     const year=Number(match.date.slice(0,4))-(Number(match.date.slice(5,7))<7?1:0);
     const season=year+'-'+String(year+1).slice(-2);
     const calendar=await fetchTuttocampo(tcOrigin+'/WidgetV2/Risultati/'+tcWidgetId+'/'+match.round+'?y='+season);
-    const rows=[...calendar.content.querySelectorAll('tr.match')].filter(item=>
-      sameTeam(item.querySelector('.team.home .team-name')?.textContent||'',match.homeTeam)&&
-      sameTeam(item.querySelector('.team.away .team-name')?.textContent||'',match.awayTeam));
+    const roundRows=[...calendar.content.querySelectorAll('tr.match')];
+    const vollaSide=volla(match.homeTeam)===volla(match.awayTeam)?null:volla(match.homeTeam)?'home':'away';
+    if(!vollaSide)return null;
+    const tcVollaId='1243493';
+    const tcTeamId=(item,side)=>item.querySelector('.team.'+side+' a.team-name')
+      ?.getAttribute('href')?.match(/^https:\/\/www\.tuttocampo\.it\/(?:\d{4}-\d{2}\/)?Squadra\/(\d+)(?:[?#]|$)/i)?.[1];
+    // One league fixture per club and round. Require the exact club ID and the same home/away side.
+    const identified=roundRows.filter(item=>['home','away'].some(side=>tcTeamId(item,side)===tcVollaId));
+    if(identified.length>1)return null;
+    const rows=identified.length
+      ? identified.filter(item=>tcTeamId(item,vollaSide)===tcVollaId)
+      : roundRows.filter(item=>
+        sameTeam(item.querySelector('.team.home .team-name')?.textContent||'',match.homeTeam)&&
+        sameTeam(item.querySelector('.team.away .team-name')?.textContent||'',match.awayTeam));
     if(rows.length!==1)return null;
     const row=rows[0];
     for(const [side,name] of [['home',match.homeTeam],['away',match.awayTeam]]){
@@ -264,8 +275,9 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const panel=page.content.querySelector('.match-result');
       if(!panel)return null;
       const field=selector=>panel.querySelector(selector)?.textContent.trim()||'';
-      if(!sameTeam(field('.home-team a span'),match.homeTeam)||
-        !sameTeam(field('.away-team a span'),match.awayTeam))return null;
+      const matchesSide=(side,name)=>sameTeam(field('.'+side+'-team a span'),name)||
+        sameTeam(field('.'+side+'-team a span'),row?.querySelector('.team.'+side+' .team-name')?.textContent||'');
+      if(!matchesSide('home',match.homeTeam)||!matchesSide('away',match.awayTeam))return null;
       if(address!==widgetUrl)matchUrls.set(key,page.url);
       panel.dataset.liveSource=address===widgetUrl?'widget':'detail';
       return panel;
@@ -368,13 +380,24 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
         .map(match=>({match,start:kickoff({...match,...schedules.get(matchKey(match))})}))
         .filter(({match,start})=>Number.isFinite(start)&&!/rinviat|postpon|annullat|cancel/i.test([match.status,match.venue,match.score].join(' ')))
         .sort((a,b)=>a.start-b.start);
-      const upcoming=fixtures.find(game=>game.start>now&&!completed(game.match.score));
-      if(upcoming){
+      const today=romeDate.format(now);
+      const refreshSchedule=async game=>{
+        if(!game)return;
         try{
-          const schedule=await readSchedule(upcoming.match);
-          if(schedule)schedules.set(matchKey(upcoming.match),schedule);
+          const schedule=await readSchedule(game.match);
+          if(schedule){
+            schedules.set(matchKey(game.match),schedule);
+            game.start=kickoff({...game.match,...schedule});
+          }
         }catch(err){console.warn('Orario Tuttocampo:',err);}
-      }
+      };
+      const upcoming=fixtures.find(game=>!completed(game.match.score)&&
+        (game.start>now||game.match.date===today&&!game.match.time&&!schedules.has(matchKey(game.match))));
+      await refreshSchedule(upcoming);
+      // A stale local date can initially select the previous fixture. Load the new selection now.
+      const following=fixtures.filter(game=>game.start>now&&!completed(game.match.score))
+        .sort((a,b)=>a.start-b.start)[0];
+      if(following&&following!==upcoming)await refreshSchedule(following);
       const matches=fixtures.map(game=>{
         const schedule=schedules.get(matchKey(game.match));
         if(!schedule)return game;
@@ -383,7 +406,6 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
         return {match:game.match,start:kickoff(game.match)};
       }).sort((a,b)=>a.start-b.start);
       const previous=matches.findLast(game=>game.start<=now);
-      const today=romeDate.format(now);
       const candidate=matches.find(game=>game.match.date===today&&!completed(game.match.score))||
         (previous&&now-previous.start<4*60*60*1000?previous:null);
       if(candidate&&!completed(candidate.match.score)){

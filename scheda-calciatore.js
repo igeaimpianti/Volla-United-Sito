@@ -18,13 +18,14 @@
     byId('stats').append(item);
     return true;
   }
-  async function renderSeasonStats(playerId) {
+  async function renderSeasonStats(playerId, role) {
     try {
-      const params = new URLSearchParams({select:'selections,appearances,goals,latest_match_date,season_year',player_id:'eq.'+playerId});
+      const params = new URLSearchParams({select:'selections,appearances,goals,latest_match_date,season_year,clean_sheets',player_id:'eq.'+playerId});
       const response = await fetch(base+'vu_public_profile_season_stats?'+params, {headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
       const [summary] = response.ok ? await response.json() : [];
       if (!summary) return;
       const fields = [['Convocazioni',summary.selections],['Partite giocate',summary.appearances],['Gol segnati',summary.goals]];
+      if (role === 'P') fields.push(['Porte inviolate',summary.clean_sheets]);
       const rendered = fields.map(([label,value]) => appendStat(label,value)).some(Boolean);
       if (!rendered) return;
       const heading = byId('stats-heading');
@@ -64,7 +65,7 @@
     appendStat('Anno di nascita',player.birth_year);
     byId('status').hidden = true;
     byId('profile').hidden = false;
-    void renderSeasonStats(id);
+    void renderSeasonStats(id,player.role_code);
   } catch { return unavailable(); }
   {
     try {

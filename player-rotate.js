@@ -1,6 +1,34 @@
 const FRAMES=32,COLS=8,WIDTH=160,HEIGHT=300,STEP=360/FRAMES;
 const mod=(n,d)=>(n%d+d)%d;
-export async function setup(stage,portrait,base,headers,id){
+// Jersey-space coordinates: center, baseline clearance, projected width and print tilt.
+const backPrint={
+  10:[59,76,8,.09,.46],11:[59,71,11,.10,.7],12:[59,70,13,.09,.9],
+  13:[62,70,17,.08,1],14:[68,71,22,.05,1],15:[75,71,26,.02,1],
+  16:[80,71,28,0,1],17:[85,70,27,-.02,1],18:[89,70,25,-.04,1],
+  19:[94,69,21,-.05,1],20:[97,69,17,-.07,1],21:[98,72,14,-.08,.88],
+  22:[98,74,10,-.1,.64]
+};
+function printBack(ctx,surname,frame,x,y,w,h){
+  const pos=backPrint[frame];
+  if(!pos||!surname)return;
+  const [u,v,width,tilt,opacity]=pos;
+  ctx.save();
+  ctx.translate(x+u*w/WIDTH,y+v*h/HEIGHT);
+  ctx.rotate(tilt);
+  ctx.globalAlpha=opacity;
+  ctx.fillStyle='#fff9f0';
+  ctx.strokeStyle='#160c0c99';
+  ctx.lineWidth=Math.max(.35,w/WIDTH*.65);
+  ctx.font='900 '+(Math.max(3,10.8*h/HEIGHT))+'px Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  const fit=w/WIDTH*width;
+  ctx.strokeText(surname,0,0,fit);
+  ctx.fillText(surname,0,0,fit);
+  ctx.restore();
+}
+export async function setup(stage,portrait,base,headers,id,lastName){
+  const surname=typeof lastName==='string'?lastName.trim().toLocaleUpperCase('it-IT').slice(0,40):'';
   const search=new URLSearchParams({select:'sprite_data',player_id:'eq.'+id});
   const response=await fetch(base+'vu_public_profile_intros?'+search,{headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
   const [ref]=response.ok?await response.json():[];
@@ -49,7 +77,9 @@ export async function setup(stage,portrait,base,headers,id){
     ctx.scale(dpr,dpr);
     // Keep both boots on the same baseline throughout the turn.
     const destH=Math.min(h*.92,w*portrait.naturalHeight/portrait.naturalWidth),destW=destH*WIDTH/HEIGHT;
-    ctx.drawImage(atlas,frame%COLS*WIDTH,Math.floor(frame/COLS)*HEIGHT,WIDTH,HEIGHT,(w-destW)/2,h*.92-destH,destW,destH);
+    const x=(w-destW)/2,y=h*.92-destH;
+    ctx.drawImage(atlas,frame%COLS*WIDTH,Math.floor(frame/COLS)*HEIGHT,WIDTH,HEIGHT,x,y,destW,destH);
+    printBack(ctx,surname,frame,x,y,destW,destH);
     canvas.hidden=false;
     portrait.style.opacity='0';
   }

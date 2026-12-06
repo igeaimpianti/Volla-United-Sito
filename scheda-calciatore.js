@@ -5,7 +5,7 @@
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
-  let id, introTask=null;
+  let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
   function appendStat(label,value) {
@@ -49,12 +49,6 @@
       return;
     }
     id = player.player_id;
-    if (slug==='gabriele-igea' && player.jersey_number===19 && !document.hidden &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      introTask=import('/player-entry.js?v=2')
-        .then(async mod=>({mod,sheet:await mod.prepare(base,headers,id)}))
-        .catch(()=>null);
-    }
     const group = player.roster_slug;
     const label = group === '2021-22' ? '2021/22' : group.replace(/-/g,' ');
     const seasonAge = Number(group.slice(0,4));
@@ -82,10 +76,8 @@
         const image = byId('stage-preview');
         image.src = art.image_data;
         await image.decode();
-        const ready = introTask ? await Promise.race([introTask,new Promise(resolve=>setTimeout(resolve,950,null))]) : null;
         byId('stage').hidden = false;
         byId('stage').parentElement.classList.add('has-stage');
-        if (ready?.sheet) ready.mod.play(image.parentElement,image,ready.sheet);
         return;
       }
     } catch { /* Fall back to the currently approved roster preview. */ }

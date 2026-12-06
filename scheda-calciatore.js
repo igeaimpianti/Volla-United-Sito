@@ -1,8 +1,4 @@
 (async () => {
-  const summaries = new Map([
-    ['ed8334b2-7afe-4603-80fd-1e9a75b1cc52', { appearances:15, selections:17 }],
-    ['04adc66c-767c-46c0-a865-c6509543a046', { appearances:14, selections:14, goals:1 }]
-  ]);
   const slug = location.pathname.replace(/\/index\.html$/i,'').replace(/^\/+|\/+$/g,'');
   const legacyId = slug === 'scheda.html' ? new URLSearchParams(location.search).get('player') : null;
   const byId = key => document.getElementById(key);
@@ -12,6 +8,34 @@
   let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
+  function appendStat(label,value) {
+    if (!Number.isSafeInteger(value) || value < 0) return false;
+    const item = document.createElement('div'), term = document.createElement('dt'), data = document.createElement('dd');
+    term.textContent = label;
+    data.textContent = value;
+    data.className = 'stat';
+    item.append(term,data);
+    byId('stats').append(item);
+    return true;
+  }
+  async function renderSeasonStats(playerId) {
+    try {
+      const params = new URLSearchParams({select:'selections,appearances,goals,latest_match_date,season_year',player_id:'eq.'+playerId});
+      const response = await fetch(base+'vu_public_profile_season_stats?'+params, {headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
+      const [summary] = response.ok ? await response.json() : [];
+      if (!summary) return;
+      const fields = [['Convocazioni',summary.selections],['Partite giocate',summary.appearances],['Gol segnati',summary.goals]];
+      const rendered = fields.map(([label,value]) => appendStat(label,value)).some(Boolean);
+      if (!rendered) return;
+      const heading = byId('stats-heading');
+      if (heading && Number.isInteger(summary.season_year)) heading.textContent = 'Stagione '+summary.season_year+'/'+String(summary.season_year+1).slice(-2);
+      if (typeof summary.latest_match_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(summary.latest_match_date)) return;
+      const date = new Date(summary.latest_match_date+'T12:00:00Z');
+      if (!Number.isFinite(date.getTime())) return;
+      byId('stats-date').textContent = 'Gare concluse registrate nell’app fino al '+date.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Rome'})+'.';
+      byId('stats-date').hidden = false;
+    } catch { /* The rest of the profile is available even if stats are not. */ }
+  }
   try {
     const filter = legacyId ? {player_id:'eq.'+legacyId} : {profile_slug:'eq.'+slug};
     const params = new URLSearchParams({select:'player_id,profile_slug,roster_slug,first_name,last_name,jersey_number,role_code,birth_year',...filter});
@@ -24,7 +48,6 @@
       return;
     }
     id = player.player_id;
-    const summary = summaries.get(id) || {};
     const group = player.roster_slug;
     const label = group === '2021-22' ? '2021/22' : group.replace(/-/g,' ');
     const seasonAge = Number(group.slice(0,4));
@@ -32,25 +55,16 @@
     const back = byId('back-roster');
     back.href = (group === 'juniores' || group === 'prima-squadra' ? '/'+group+'.html' : '/categorie/'+group+'.html') + '#rosa';
     back.textContent = '← Torna alla rosa ' + label;
-    byId('stats-date').hidden = !summaries.has(id);
     document.title = player.first_name+' '+player.last_name+' | Volla United Academy';
     byId('first').textContent = player.first_name;
     byId('last').textContent = player.last_name;
     byId('number').textContent = player.jersey_number ?? '';
     byId('role').textContent = ({P:'Portiere',D:'Difensore',C:'Centrocampista',A:'Attaccante',J:'Jolly'})[player.role_code] || '';
     byId('access').href = 'https://app.vollaunitedacademy.com/?player='+id;
-    const fields = [['Anno di nascita',player.birth_year],['Convocazioni',summary.selections],['Partite giocate',summary.appearances],['Gol segnati',summary.goals]];
-    for (const [label,value] of fields) {
-      if (value == null) continue;
-      const item = document.createElement('div'), term = document.createElement('dt'), data = document.createElement('dd');
-      term.textContent = label;
-      data.textContent = value;
-      data.className = 'stat';
-      item.append(term,data);
-      byId('stats').append(item);
-    }
+    appendStat('Anno di nascita',player.birth_year);
     byId('status').hidden = true;
     byId('profile').hidden = false;
+    void renderSeasonStats(id);
   } catch { return unavailable(); }
   {
     try {

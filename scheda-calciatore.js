@@ -51,7 +51,7 @@
     id = player.player_id;
     if (slug==='gabriele-igea' && player.jersey_number===19 && !document.hidden &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      introTask=import('/player-entry.js?v=1')
+      introTask=import('/player-entry.js?v=2')
         .then(async mod=>({mod,sheet:await mod.prepare(base,headers,id)}))
         .catch(()=>null);
     }
@@ -82,7 +82,7 @@
         const image = byId('stage-preview');
         image.src = art.image_data;
         await image.decode();
-        const ready = introTask ? await Promise.race([introTask,new Promise(resolve=>setTimeout(resolve,670,null))]) : null;
+        const ready = introTask ? await Promise.race([introTask,new Promise(resolve=>setTimeout(resolve,950,null))]) : null;
         byId('stage').hidden = false;
         byId('stage').parentElement.classList.add('has-stage');
         if (ready?.sheet) ready.mod.play(image.parentElement,image,ready.sheet);

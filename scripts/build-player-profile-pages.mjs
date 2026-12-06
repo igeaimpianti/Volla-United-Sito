@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const origin='https://ceitsxrbpabphfplahve.supabase.co/rest/v1/vu_public_player_profiles';
 const headers={apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
@@ -7,6 +8,9 @@ const tracked='profile-routes.json';
 const stamp='<!-- vu:managed-player-profile -->';
 const shell=await fs.readFile('scheda.html','utf8');
 if(!shell.includes('content="noindex,follow"')||!shell.includes('/scheda-calciatore.js'))throw Error('Profilo senza template o noindex');
+// Keep the pilot's assets current even after scheduled page regeneration.
+const scriptHash=createHash('sha256').update(await fs.readFile('scheda-calciatore.js')).digest('hex').slice(0,12);
+const pilotShell=shell.replace(/src="\/scheda-calciatore\.js(?:\?[^"]*)?"/, 'src="/scheda-calciatore.js?v='+scriptHash+'"');
 const source=[];
 for(let offset=0;;offset+=500){
   const res=await fetch(origin+'?select=profile_slug&order=profile_slug.asc&limit=500&offset='+offset,{headers,signal:AbortSignal.timeout(15000)});
@@ -27,7 +31,7 @@ for(const slug of source){
   // No overwrite of a non-profile page, including in the event of a collision.
   if(existing&&!existing.includes(stamp))throw Error('Un’altra pagina occupa '+name);
   await fs.mkdir(slug,{recursive:true});
-  await fs.writeFile(name,shell+stamp+'\n');
+  await fs.writeFile(name,(slug==='gabriele-igea'?pilotShell:shell)+stamp+'\n');
   stage.push(name);
 }
 for(const slug of old){

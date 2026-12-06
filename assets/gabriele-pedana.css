@@ -1,0 +1,46 @@
+.lift-stage .stage-art { overflow:hidden }
+.lift-stage .stage-art::before {
+  background:radial-gradient(ellipse at 50% 94%,#fc174275,transparent 65%);
+  opacity:.22;
+}
+.lift-stage .stage-art::after { display:none }
+.lift-deck {
+  position:absolute; left:7%; bottom:3.2%; width:86%; height:12%;
+  border-radius:50%; overflow:hidden; background:radial-gradient(ellipse,#9a0b27,#370914 65%,#140810);
+  border:1px solid #883344;
+}
+.lift-deck::before,.lift-deck::after {
+  content:""; position:absolute; top:0; bottom:0; width:50%;
+  background:linear-gradient(180deg,#30232a,#1c151b 52%,#483039);
+  box-sizing:border-box; border:1px solid #713a48;
+}
+.lift-deck::before { left:0; border-radius:100% 0 0 100% / 50% 0 0 50%; transform:translateX(-84%) }
+.lift-deck::after { right:0; border-radius:0 100% 100% 0 / 0 50% 50% 0; transform:translateX(84%) }
+.lift-stage:not(.lift-active) .lift-deck::before,.lift-stage:not(.lift-active) .lift-deck::after { transform:none }
+.lift-shaft { position:absolute; inset:0 0 8%; overflow:hidden }
+.lift-stage .lift-shaft img { left:0; bottom:0; height:100%; width:100%; object-fit:contain; object-position:center bottom }
+.lift-stage:not(.lift-active) .lift-shaft { visibility:hidden }
+.lift-active .lift-deck { border-color:#ff5573; box-shadow:0 0 13px #fa194a99,inset 0 0 12px #fa194a80 }
+.lift-active .stage-art::before { opacity:1 }
+.lift-stage img.lift-light { opacity:0; filter:brightness(0) saturate(100%) invert(22%) sepia(96%) saturate(5100%) hue-rotate(339deg) brightness(114%); pointer-events:none;
+  -webkit-mask-image:linear-gradient(to top,transparent 38%,black 50%,transparent 62%); mask-image:linear-gradient(to top,transparent 38%,black 50%,transparent 62%);
+  -webkit-mask-size:100% 300%; mask-size:100% 300%;
+}
+@media (prefers-reduced-motion:no-preference) {
+ .lift-active .lift-deck { animation:deck-ignite .55s .35s ease-out backwards }
+ .lift-active .stage-art::before { animation:red-glow .8s .4s ease both }
+ .lift-active .lift-deck::before { animation:hatch-left .85s .95s ease-in-out both }
+ .lift-active .lift-deck::after { animation:hatch-right .85s .95s ease-in-out both }
+ .lift-active .lift-shaft img { animation:player-lift 1.65s 1.5s cubic-bezier(.36,.04,.22,1) both }
+ .lift-active .lift-shaft .lift-light { animation:player-lift 1.65s 1.5s cubic-bezier(.36,.04,.22,1) both,kit-light 1.45s 2.45s ease-in-out both }
+}
+@keyframes deck-ignite { from {border-color:#883344;box-shadow:none} }
+@keyframes red-glow { from {opacity:.22} to {opacity:1} }
+@keyframes hatch-left { from {transform:translateX(0)} to {transform:translateX(-84%)} }
+@keyframes hatch-right { from {transform:translateX(0)} to {transform:translateX(84%)} }
+@keyframes player-lift { from {transform:translateY(102%)} to {transform:translateY(0)} }
+@keyframes kit-light {
+  0% { opacity:0; -webkit-mask-position:50% 0%; mask-position:50% 0% }
+  24%,76% { opacity:.63 }
+  100% { opacity:0; -webkit-mask-position:50% 100%; mask-position:50% 100% }
+}

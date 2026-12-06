@@ -5,6 +5,32 @@
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
+  const liftPilot = slug === 'gabriele-igea';
+  let liftStyles;
+  if (liftPilot) {
+    liftStyles = new Promise(resolve => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = '/assets/gabriele-pedana.css?v=1';
+      link.onload = () => resolve(true);
+      link.onerror = () => resolve(false);
+      document.head.append(link);
+    });
+  }
+  function prepareLift() {
+    const stage = byId('stage');
+    const art = byId('stage-preview').parentElement;
+    const deck = document.createElement('div');
+    deck.className = 'lift-deck';
+    deck.setAttribute('aria-hidden', 'true');
+    const shaft = document.createElement('div');
+    shaft.className = 'lift-shaft';
+    art.append(deck, shaft);
+    shaft.append(byId('stage-preview'));
+    stage.classList.add('lift-stage');
+    stage.hidden = false;
+    stage.parentElement.classList.add('has-stage');
+  }
   let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
@@ -66,6 +92,7 @@
     byId('status').hidden = true;
     byId('profile').hidden = false;
     void renderSeasonStats(id,player.role_code);
+    if (liftPilot && await liftStyles) prepareLift();
   } catch { return unavailable(); }
   {
     try {
@@ -76,11 +103,23 @@
         const image = byId('stage-preview');
         image.src = art.image_data;
         await image.decode();
+        if (byId('stage').classList.contains('lift-stage')) {
+          const light = image.cloneNode();
+          light.removeAttribute('id');
+          light.alt = '';
+          light.className = 'lift-light';
+          image.after(light);
+          byId('stage').classList.add('lift-active');
+        }
         byId('stage').hidden = false;
         byId('stage').parentElement.classList.add('has-stage');
         return;
       }
     } catch { /* Fall back to the currently approved roster preview. */ }
+  }
+  if (liftPilot) {
+    byId('stage').hidden = true;
+    byId('stage').parentElement.classList.remove('has-stage');
   }
   try {
     const response = await fetch(base+'rpc/vu_public_roster_previews',{method:'POST',headers:{...headers,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({p_ids:[id]})});

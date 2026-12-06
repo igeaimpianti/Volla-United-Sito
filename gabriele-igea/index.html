@@ -21,28 +21,6 @@
 .has-stage .name strong{font-size:clamp(31px,8.2vw,80px);overflow-wrap:anywhere}
 .has-stage .action{grid-column:1/-1}
 @media(min-width:640px){.player-stage{grid-row:1/6}.has-stage .action{grid-column:1}}
-
-.stage-art{overflow:hidden}
-.stage-art:after{display:none}
-.stage-beams{position:absolute;inset:0;pointer-events:none;background:
-  conic-gradient(from 147deg at 87% 2%,transparent,rgba(255,230,221,.14) 14deg,transparent 30deg),
-  conic-gradient(from 172deg at 12% 2%,transparent,rgba(255,160,169,.16) 16deg,transparent 34deg)}
-.stage-jersey{position:absolute;top:15%;left:0;right:0;text-align:center;color:#a62340;font:900 clamp(80px,16vw,180px)/1 United,Impact,sans-serif}
-.stage-ring{position:absolute;left:8%;bottom:3.2%;width:84%;height:13%;overflow:visible;filter:drop-shadow(0 0 5px #f92350)}
-.has-stage .action{max-width:100%;text-align:center}
-@media(max-width:639px){
-  .identity.has-stage{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
-  .has-stage .action{justify-self:center}
-}
-@media(prefers-reduced-motion:no-preference){
-  .stage-ring ellipse{animation:ring-trace .75s ease-out both}
-  .stage-beams{animation:stadium-light .8s .35s ease-out both}
-  .stage-art img{animation:stadium-light .85s .4s ease-out both}
-  .stage-jersey,.has-stage .name strong{animation:stadium-title .65s 1.05s ease-out both}
-}
-@keyframes ring-trace{from{stroke-dashoffset:1;fill-opacity:0}to{stroke-dashoffset:0;fill-opacity:1}}
-@keyframes stadium-light{from{opacity:0}to{opacity:1}}
-@keyframes stadium-title{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 </style>
 </head>
 <body><header class="top"><div class="frame">VOLLA UNITED ACADEMY</div></header>
@@ -52,22 +30,12 @@
 <div class="season" id="category"></div><div class="number" id="number"></div>
 <img hidden class="portrait" id="portrait" alt="">
 <figure class="player-stage" id="stage" hidden>
-  <div class="stage-art">
-    <span class="stage-beams" aria-hidden="true"></span>
-    <span class="stage-jersey" aria-hidden="true"></span>
-    <svg class="stage-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="50" cy="50" rx="49" ry="48" pathLength="1" stroke-dasharray="1 1" stroke="#ff4267" stroke-width="2" vector-effect="non-scaling-stroke" fill="#ca153226"/></svg>
-    <img id="stage-preview" alt="Ritratto illustrato a figura intera"></div>
+  <div class="stage-art"><img id="stage-preview" alt="Ritratto illustrato a figura intera"></div>
 </figure>
 <h1 class="name"><span id="first"></span><strong id="last"></strong></h1>
 <p class="role" id="role"></p><a class="action" id="access">ACCEDI ALL’AREA RISERVATA →</a>
 </div></section><section class="frame details"><h2 id="stats-heading">Stagione 2026/27</h2><dl class="stats" id="stats"></dl>
 <p class="date" id="stats-date" hidden>Statistiche delle gare concluse fino al 5 dicembre 2026.</p></section></article></main>
 <script src="/common-header.js?v=20261203-nav"></script>
-<script>
-const jerseyNumber = document.getElementById('number');
-new MutationObserver(() => {
-  document.querySelector('.stage-jersey').textContent = jerseyNumber.textContent;
-}).observe(jerseyNumber, {childList:true});
-</script>
 <script src="/scheda-calciatore.js?v=10"></script></body></html>
 <!-- vu:managed-player-profile -->

@@ -9,7 +9,7 @@
   if (stadiumPilot) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/gabriele-stadio.css?v=1';
+    css.href = '/assets/gabriele-stadio.css?v=2';
     document.head.append(css);
   }
 
@@ -21,7 +21,11 @@
     const number = document.createElement('span');
     number.className = 'stadium-number';
     number.setAttribute('aria-hidden', 'true');
-    number.textContent = byId('number').textContent;
+    for (const digit of byId('number').textContent.trim()) {
+      const glyph = document.createElement('span');
+      glyph.textContent = digit;
+      number.append(glyph);
+    }
     art.insertBefore(number, image);
     image.insertAdjacentHTML('beforebegin', '<svg aria-hidden="true" class="stadium-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="49" ry="47" pathLength="100" stroke-dasharray="100 100" stroke="#ff4267" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="#ca153226"/></svg>');
     stage.classList.add('stadium', 'stadium-enter');

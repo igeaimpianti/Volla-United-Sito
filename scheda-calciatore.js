@@ -9,35 +9,45 @@
   if (stadiumPilot) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/assets/gabriele-stadio.css?v=2';
+    css.href = '/assets/gabriele-stadio.css?v=film1';
     document.head.append(css);
   }
 
   function showStadiumEntrance(image) {
     const stage = byId('stage');
     const art = image.parentElement;
-    // A cached pilot page may still contain the original decorative layers.
-    art.querySelectorAll('.stage-beams,.stage-ring,.stage-jersey').forEach(layer => layer.remove());
-    const number = document.createElement('span');
-    number.className = 'stadium-number';
-    number.setAttribute('aria-hidden', 'true');
-    for (const digit of byId('number').textContent.trim()) {
-      const glyph = document.createElement('span');
-      glyph.textContent = digit;
-      number.append(glyph);
-    }
-    art.insertBefore(number, image);
-    image.insertAdjacentHTML('beforebegin', '<svg aria-hidden="true" class="stadium-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="49" ry="47" pathLength="100" stroke-dasharray="100 100" stroke="#ff4267" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="#ca153226"/></svg>');
-    stage.classList.add('stadium', 'stadium-enter');
+    stage.classList.add('stadium');
+    const video = document.createElement('video');
+    video.className = 'stadium-film';
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.setAttribute('aria-label', 'Gabriele entra di spalle con la maglia numero 19 e si gira sulla pedana');
+    video.src = '/assets/gabriele-ingresso-19.mp4';
     const replay = document.createElement('button');
     replay.type = 'button';
     replay.className = 'stadium-replay';
-    replay.textContent = '↻ Rivedi ingresso';
-    replay.addEventListener('click', () => {
-      stage.classList.remove('stadium-enter');
-      void stage.offsetWidth;
-      stage.classList.add('stadium-enter');
+    replay.textContent = '▷ Guarda ingresso';
+    video.addEventListener('playing', () => {
+      stage.classList.add('film-visible');
+      replay.textContent = '↻ Rivedi ingresso';
     });
+    video.addEventListener('error', () => {
+      stage.classList.remove('film-visible');
+      replay.hidden = true;
+    });
+    function playEntrance() {
+      video.currentTime = 0;
+      video.play().catch(() => {
+        if (video.paused) stage.classList.remove('film-visible');
+      });
+    }
+    replay.addEventListener('click', playEntrance);
+    art.append(video);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      requestAnimationFrame(playEntrance);
+    }
     stage.append(replay);
   }
   let id;

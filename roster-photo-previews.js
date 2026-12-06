@@ -48,7 +48,7 @@ async function syncPreviews(force=false){
       if(!cell.isConnected)continue;
       let img=cell.querySelector('.vu-roster-preview');const src=photos.get(id);
       if(!src){img?.remove();cell.classList.remove('vu-player-with-preview');continue;}
-      if(!img){img=document.createElement('img');img.className='vu-roster-preview';img.alt='';img.width=44;img.height=44;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();cell.classList.remove('vu-player-with-preview')});const link=cell.querySelector('a[href^="/scheda.html?"]');(link || cell).prepend(img);}
+      if(!img){img=document.createElement('img');img.className='vu-roster-preview';img.alt='';img.width=44;img.height=44;img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>{img.remove();cell.classList.remove('vu-player-with-preview')});const link=cell.querySelector('a[data-vu-public-profile]');(link || cell).prepend(img);}
       if(img.getAttribute('src')!==src)img.src=src;
       cell.classList.add('vu-player-with-preview');
     }

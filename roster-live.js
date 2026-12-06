@@ -3,7 +3,7 @@
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/vu_public_rosters';
   const apikey = 'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b';
   const app = 'https://app.vollaunitedacademy.com/';
-  const profileIds = new Set(['ed8334b2-7afe-4603-80fd-1e9a75b1cc52','04adc66c-767c-46c0-a865-c6509543a046']);
+  const profileLinks = new Map([['ed8334b2-7afe-4603-80fd-1e9a75b1cc52','/ivan-fiorito/'],['04adc66c-767c-46c0-a865-c6509543a046','/gabriele-igea/']]);
   const roles = [
     ['P','PORTIERI','Portiere'], ['D','DIFENSORI','Difensore'],
     ['C','CENTROCAMPISTI','Centrocampista'], ['A','ATTACCANTI','Attaccante'],
@@ -40,8 +40,9 @@
       const number = el('td', Number.isInteger(p.jersey_number) ? String(p.jersey_number) : '–', 'vu-live-number');
       const player = el('td', undefined, 'vu-live-name');
       const name = el('a', p.last_name + ' ' + p.first_name);
-      const publicProfile = state.table.dataset.vuRoster === '2017' && profileIds.has(p.player_id);
-      name.href = (publicProfile ? '/scheda.html' : app) + '?player=' + encodeURIComponent(p.player_id);
+      const publicProfile = state.table.dataset.vuRoster === '2017' && profileLinks.get(p.player_id);
+      name.href = publicProfile || app + '?player=' + encodeURIComponent(p.player_id);
+      if (publicProfile) name.dataset.vuPublicProfile = '';
       player.append(name);
       if (Number.isInteger(p.birth_year)) player.append(el('small', String(p.birth_year), 'vu-birth-year'));
       row.append(number, player, el('td', roles.find(([id]) => id === code)[2], 'vu-live-position'));

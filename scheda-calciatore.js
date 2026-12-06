@@ -5,7 +5,7 @@
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
-  let id;
+  let id, allowRotation=false;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
   function appendStat(label,value) {
@@ -49,6 +49,7 @@
       return;
     }
     id = player.player_id;
+    allowRotation=slug==='gabriele-igea'&&player.jersey_number===19;
     const group = player.roster_slug;
     const label = group === '2021-22' ? '2021/22' : group.replace(/-/g,' ');
     const seasonAge = Number(group.slice(0,4));
@@ -78,6 +79,8 @@
         await image.decode();
         byId('stage').hidden = false;
         byId('stage').parentElement.classList.add('has-stage');
+        if(allowRotation)void import('/player-rotate.js?v=1')
+          .then(m=>m.setup(image.parentElement,image,base,headers,id)).catch(()=>{});
         return;
       }
     } catch { /* Fall back to the currently approved roster preview. */ }

@@ -5,51 +5,6 @@
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
-  const stadiumPilot = slug === 'gabriele-igea';
-  if (stadiumPilot) {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = '/assets/gabriele-stadio.css?v=film1';
-    document.head.append(css);
-  }
-
-  function showStadiumEntrance(image) {
-    const stage = byId('stage');
-    const art = image.parentElement;
-    stage.classList.add('stadium');
-    const video = document.createElement('video');
-    video.className = 'stadium-film';
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.setAttribute('aria-label', 'Gabriele entra di spalle con la maglia numero 19 e si gira sulla pedana');
-    video.src = '/assets/gabriele-ingresso-19.mp4';
-    const replay = document.createElement('button');
-    replay.type = 'button';
-    replay.className = 'stadium-replay';
-    replay.textContent = '▷ Guarda ingresso';
-    video.addEventListener('playing', () => {
-      stage.classList.add('film-visible');
-      replay.textContent = '↻ Rivedi ingresso';
-    });
-    video.addEventListener('error', () => {
-      stage.classList.remove('film-visible');
-      replay.hidden = true;
-    });
-    function playEntrance() {
-      video.currentTime = 0;
-      video.play().catch(() => {
-        if (video.paused) stage.classList.remove('film-visible');
-      });
-    }
-    replay.addEventListener('click', playEntrance);
-    art.append(video);
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      requestAnimationFrame(playEntrance);
-    }
-    stage.append(replay);
-  }
   let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
@@ -121,7 +76,6 @@
         const image = byId('stage-preview');
         image.src = art.image_data;
         await image.decode();
-        if (stadiumPilot) showStadiumEntrance(image);
         byId('stage').hidden = false;
         byId('stage').parentElement.classList.add('has-stage');
         return;

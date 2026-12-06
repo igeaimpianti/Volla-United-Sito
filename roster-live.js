@@ -35,6 +35,7 @@
       const row = el('tr', undefined, 'vu-live-player');
       const code = counts.has(p.role_code) ? p.role_code : 'X';
       row.dataset.role = code;
+      row.dataset.vuPlayerId = p.player_id;
       counts.set(code, counts.get(code) + 1);
       const number = el('td', Number.isInteger(p.jersey_number) ? String(p.jersey_number) : '–', 'vu-live-number');
       const player = el('td', undefined, 'vu-live-name');

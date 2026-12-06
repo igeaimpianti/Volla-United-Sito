@@ -5,18 +5,6 @@
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
-  const liftPilot = slug === 'gabriele-igea';
-  let liftStyles;
-  if (liftPilot) {
-    liftStyles = new Promise(resolve => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = '/assets/gabriele-pedana.css?v=1';
-      link.onload = () => resolve(true);
-      link.onerror = () => resolve(false);
-      document.head.append(link);
-    });
-  }
   function prepareLift() {
     const stage = byId('stage');
     const art = byId('stage-preview').parentElement;
@@ -30,6 +18,20 @@
     stage.classList.add('lift-stage');
     stage.hidden = false;
     stage.parentElement.classList.add('has-stage');
+  }
+  async function revealPlayer(source, isPreview = false) {
+    const stage = byId('stage');
+    const image = byId('stage-preview');
+    image.src = source;
+    await image.decode();
+    image.alt = (isPreview ? 'Foto di ' : 'Ritratto di ') + document.title.split(' | ')[0];
+    stage.classList.toggle('lift-preview', isPreview);
+    const light = image.cloneNode();
+    light.removeAttribute('id');
+    light.alt = '';
+    light.className = 'lift-light';
+    image.after(light);
+    stage.classList.add('lift-active');
   }
   let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
@@ -92,7 +94,7 @@
     byId('status').hidden = true;
     byId('profile').hidden = false;
     void renderSeasonStats(id,player.role_code);
-    if (liftPilot && await liftStyles) prepareLift();
+    prepareLift();
   } catch { return unavailable(); }
   {
     try {
@@ -100,34 +102,19 @@
       const response = await fetch(base+'vu_public_profile_portraits?'+params, {headers,cache:'no-store',signal:AbortSignal.timeout(6000)});
       const [art] = response.ok ? await response.json() : [];
       if (art && /^data:image\/webp;base64,/.test(art.image_data)) {
-        const image = byId('stage-preview');
-        image.src = art.image_data;
-        await image.decode();
-        if (byId('stage').classList.contains('lift-stage')) {
-          const light = image.cloneNode();
-          light.removeAttribute('id');
-          light.alt = '';
-          light.className = 'lift-light';
-          image.after(light);
-          byId('stage').classList.add('lift-active');
-        }
-        byId('stage').hidden = false;
-        byId('stage').parentElement.classList.add('has-stage');
+        await revealPlayer(art.image_data);
         return;
       }
     } catch { /* Fall back to the currently approved roster preview. */ }
   }
-  if (liftPilot) {
-    byId('stage').hidden = true;
-    byId('stage').parentElement.classList.remove('has-stage');
-  }
   try {
     const response = await fetch(base+'rpc/vu_public_roster_previews',{method:'POST',headers:{...headers,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({p_ids:[id]})});
-    if (!response.ok) return;
-    const photo = (await response.json()).find(item=>item.player_id===id);
-    if (!photo || !/^data:image\/(webp|jpeg);base64,/.test(photo.preview)) return;
-    const portrait = byId('portrait');
-    portrait.onload = () => { portrait.hidden = false; };
-    portrait.src = photo.preview;
+    const photo = response.ok && (await response.json()).find(item=>item.player_id===id);
+    if (photo && /^data:image\/(webp|jpeg);base64,/.test(photo.preview)) {
+      await revealPlayer(photo.preview, true);
+      return;
+    }
   } catch { /* The public portrait is optional. */ }
+  byId('stage').hidden = true;
+  byId('stage').parentElement.classList.remove('has-stage');
 })();

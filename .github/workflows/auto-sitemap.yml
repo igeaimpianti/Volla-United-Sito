@@ -7,6 +7,7 @@ on:
       - '**/*.html'
       - 'scripts/generate_sitemap.py'
       - 'scripts/build-news-seo.mjs'
+      - 'scripts/build-player-profile-pages.mjs'
       - 'scripts/build-team-directory.py'
       - 'scripts/check-public-seo.py'
       - 'scripts/optimize_seo.py'
@@ -54,6 +55,7 @@ jobs:
             git reset --hard "$base"
 
             node scripts/build-news-seo.mjs
+            node scripts/build-player-profile-pages.mjs --stage
             python3 scripts/optimize_seo.py
             python3 scripts/build-team-directory.py
             python3 scripts/generate_sitemap.py

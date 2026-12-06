@@ -1,9 +1,8 @@
 (() => {
   'use strict';
-  const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/vu_public_rosters';
+  const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/vu_public_player_profiles';
   const apikey = 'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b';
   const app = 'https://app.vollaunitedacademy.com/';
-  const profileLinks = new Map([['ed8334b2-7afe-4603-80fd-1e9a75b1cc52','/ivan-fiorito/'],['04adc66c-767c-46c0-a865-c6509543a046','/gabriele-igea/']]);
   const roles = [
     ['P','PORTIERI','Portiere'], ['D','DIFENSORI','Difensore'],
     ['C','CENTROCAMPISTI','Centrocampista'], ['A','ATTACCANTI','Attaccante'],
@@ -40,7 +39,7 @@
       const number = el('td', Number.isInteger(p.jersey_number) ? String(p.jersey_number) : '–', 'vu-live-number');
       const player = el('td', undefined, 'vu-live-name');
       const name = el('a', p.last_name + ' ' + p.first_name);
-      const publicProfile = state.table.dataset.vuRoster === '2017' && profileLinks.get(p.player_id);
+      const publicProfile = /^[a-z0-9]+-[a-z0-9-]+$/.test(p.profile_slug) ? '/' + p.profile_slug + '/' : '';
       name.href = publicProfile || app + '?player=' + encodeURIComponent(p.player_id);
       if (publicProfile) name.dataset.vuPublicProfile = '';
       player.append(name);
@@ -69,7 +68,7 @@
     try {
       const params = new URLSearchParams({
         roster_slug: 'eq.' + state.table.dataset.vuRoster,
-        select: 'player_id,first_name,last_name,birth_year,jersey_number,role_code',
+        select: 'player_id,first_name,last_name,birth_year,jersey_number,role_code,profile_slug',
         order: 'last_name.asc,first_name.asc,player_id.asc',
       });
       const response = await fetch(base + '?' + params, {headers:{apikey}, cache:'no-store',signal:AbortSignal.timeout(8000)});
@@ -101,6 +100,8 @@
     const state = {table,body,status,bar,heading,role:''};
     tables.set(table, state);
     const category = table.closest('#rosa');
+    const hint = category?.querySelector('.hint');
+    if (hint) hint.textContent = 'Tocca un nome per aprire la scheda calciatore. Il profilo completo è disponibile solo nell’area riservata.';
     const staff = document.querySelector('#staff');
     if (category && staff && !category.contains(staff) && !staff.closest('#match-staff')) {
       category.append(staff);

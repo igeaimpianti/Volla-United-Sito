@@ -3,30 +3,36 @@
     ['ed8334b2-7afe-4603-80fd-1e9a75b1cc52', { appearances:15, selections:17 }],
     ['04adc66c-767c-46c0-a865-c6509543a046', { appearances:14, selections:14, goals:1 }]
   ]);
-  const publicPaths = new Map([
-    ['ed8334b2-7afe-4603-80fd-1e9a75b1cc52', '/ivan-fiorito/'],
-    ['04adc66c-767c-46c0-a865-c6509543a046', '/gabriele-igea/']
-  ]);
-  const legacyId = new URLSearchParams(location.search).get('player');
-  const currentPath = location.pathname.replace(/\/+$/, '') + '/';
-  const idInPath = [...publicPaths].find(([,url]) => url === currentPath)?.[0];
-  if (!idInPath && publicPaths.has(legacyId)) {
-    location.replace(publicPaths.get(legacyId) + location.hash);
-    return;
-  }
-  const id = idInPath;
-  const summary = summaries.get(id);
+  const slug = location.pathname.replace(/\/index\.html$/i,'').replace(/^\/+|\/+$/g,'');
+  const legacyId = slug === 'scheda.html' ? new URLSearchParams(location.search).get('player') : null;
   const byId = key => document.getElementById(key);
   const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
-  if (!summary) return unavailable();
+  const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
+  if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
+  let id;
   const base = 'https://ceitsxrbpabphfplahve.supabase.co/rest/v1/';
   const headers = {apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b'};
   try {
-    const params = new URLSearchParams({select:'first_name,last_name,jersey_number,role_code,birth_year',roster_slug:'eq.2017',player_id:'eq.'+id});
-    const response = await fetch(base+'vu_public_rosters?'+params,{headers,cache:'no-store'});
+    const filter = legacyId ? {player_id:'eq.'+legacyId} : {profile_slug:'eq.'+slug};
+    const params = new URLSearchParams({select:'player_id,profile_slug,roster_slug,first_name,last_name,jersey_number,role_code,birth_year',...filter});
+    const response = await fetch(base+'vu_public_player_profiles?'+params,{headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
     if (!response.ok) return unavailable();
     const [player] = await response.json();
-    if (!player) return unavailable();
+    if (!player || !lowerSlug.test(player.profile_slug) || !/^[a-z0-9-]+$/.test(player.roster_slug)) return unavailable();
+    if (legacyId) {
+      location.replace('/'+player.profile_slug+'/'+location.hash);
+      return;
+    }
+    id = player.player_id;
+    const summary = summaries.get(id) || {};
+    const group = player.roster_slug;
+    const label = group === '2021-22' ? '2021/22' : group.replace(/-/g,' ');
+    const seasonAge = Number(group.slice(0,4));
+    byId('category').textContent = seasonAge >= 2010 && seasonAge <= 2020 ? 'Under '+(2027-seasonAge)+' · '+label : label;
+    const back = byId('back-roster');
+    back.href = (group === 'juniores' || group === 'prima-squadra' ? '/'+group+'.html' : '/categorie/'+group+'.html') + '#rosa';
+    back.textContent = '← Torna alla rosa ' + label;
+    byId('stats-date').hidden = !summaries.has(id);
     document.title = player.first_name+' '+player.last_name+' | Volla United Academy';
     byId('first').textContent = player.first_name;
     byId('last').textContent = player.last_name;
@@ -46,7 +52,7 @@
     byId('status').hidden = true;
     byId('profile').hidden = false;
   } catch { return unavailable(); }
-  if (publicPaths.get(id) === '/ivan-fiorito/') {
+  {
     try {
       const params = new URLSearchParams({select:'image_data',player_id:'eq.'+id});
       const response = await fetch(base+'vu_public_profile_portraits?'+params, {headers,cache:'no-store',signal:AbortSignal.timeout(6000)});

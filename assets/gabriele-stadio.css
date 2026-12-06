@@ -11,8 +11,9 @@
 }
 .stadium .stage-art::after { display:none }
 .stadium-number {
-  position:absolute; inset:12% 0 auto; text-align:center;
-  font:900 clamp(112px, 21vw, 225px)/1 United,Impact,sans-serif;
+  position:absolute; inset:18% 0 auto; display:flex; align-items:center; justify-content:space-between;
+  padding-inline:5%; pointer-events:none;
+  font:900 clamp(76px, 18vw, 180px)/1 United,Impact,sans-serif;
   color:#e72b53; text-shadow:0 6px 38px #f51c442e;
 }
 .stadium-ring {position:absolute; left:7%; bottom:3%; width:86%; height:14%; overflow:visible; filter:drop-shadow(0 0 5px #ff2854)}

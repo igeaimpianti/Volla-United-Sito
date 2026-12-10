@@ -4,10 +4,10 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
-from generate_sitemap import BASE, HeadInfo, SKIP_DIRS, SKIP_NAMES
+from generate_sitemap import BASE, HeadInfo, SKIP_DIRS, SKIP_NAMES, public_url_path
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = {'news-admin.html', 'gruppo.html'}
+PRIVATE = {'news-admin.html', 'gruppo.html', 'scheda.html'}
 
 class Page(HeadInfo):
     def __init__(self):
@@ -42,7 +42,8 @@ def main():
     documents = {}
     for url in urls:
         parts = urlsplit(url)
-        path = ROOT / (unquote(parts.path).lstrip('/') or 'index.html')
+        relative = unquote(parts.path).lstrip('/')
+        path = ROOT / (relative + 'index.html' if parts.path.endswith('/') else relative)
         if (parts.scheme, parts.netloc) != ('https', urlsplit(BASE).netloc) or parts.query or parts.fragment or not path.is_file():
             errors.append(f'URL non canonico o senza pagina: {url}')
             continue
@@ -53,7 +54,7 @@ def main():
         rel = path.relative_to(ROOT)
         if path.name in SKIP_NAMES or any(p.startswith('.') or p in SKIP_DIRS for p in rel.parts[:-1]):
             continue
-        url = home if rel.as_posix() == 'index.html' else urljoin(home, rel.as_posix())
+        url = BASE + public_url_path(rel, path.read_text(encoding='utf-8'))
         if url not in urls:
             page = read_page(path)
             if not page.noindex and (not page.canonicals or not page.canonicals <= {u.rstrip('/') for u in urls}):

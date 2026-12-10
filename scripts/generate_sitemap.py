@@ -50,6 +50,13 @@ def last_modified(path):
         pass
     return datetime.now(timezone.utc).date().isoformat()
 
+def public_url_path(relative, raw):
+    if relative.as_posix() == "index.html":
+        return "/"
+    if relative.name == "index.html" and "<!-- vu:managed-player-profile -->" in raw:
+        return "/" + quote(relative.parent.as_posix(), safe="/-._~") + "/"
+    return "/" + quote(relative.as_posix(), safe="/-._~")
+
 def main():
     urls = {}
     for path in ROOT.rglob("*.html"):
@@ -58,10 +65,10 @@ def main():
             continue
         if path.name.lower() in SKIP_NAMES:
             continue
-        url_path = "/" if rel.as_posix() == "index.html" else "/" + quote(rel.as_posix(), safe="/-._~")
-        url = BASE + url_path
+        raw = path.read_text(encoding="utf-8", errors="replace")
+        url = BASE + public_url_path(rel, raw)
         parser = HeadInfo()
-        parser.feed(path.read_text(encoding="utf-8", errors="replace")[:250000])
+        parser.feed(raw[:250000])
         if parser.noindex:
             continue
         if parser.canonicals and parser.canonicals != {url.rstrip("/")}:

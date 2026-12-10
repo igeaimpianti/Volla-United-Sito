@@ -68,6 +68,8 @@ def main():
         if path.name in EXCLUDE or any(x.startswith(".") or x in SKIP_DIRS for x in rel.parts[:-1]):
             continue
         raw = path.read_text(encoding="utf-8", errors="replace")
+        if "<!-- vu:managed-player-profile -->" in raw:
+            continue  # The profile builder owns its canonical/robots directives.
         match = re.search(r'<head\b[^>]*>([\s\S]*?)</head\s*>', raw, re.I)
         if not match:
             continue

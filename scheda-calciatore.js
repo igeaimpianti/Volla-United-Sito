@@ -2,7 +2,14 @@
   const slug = location.pathname.replace(/\/index\.html$/i,'').replace(/^\/+|\/+$/g,'');
   const legacyId = slug === 'scheda.html' ? new URLSearchParams(location.search).get('player') : null;
   const byId = key => document.getElementById(key);
-  const unavailable = () => { byId('status').textContent = 'Scheda momentaneamente non disponibile.'; };
+  const unavailable = (removed = false) => {
+    byId('status').textContent = 'Scheda momentaneamente non disponibile.';
+    if (removed) {
+      byId('public-summary')?.remove();
+      document.title = 'Scheda non disponibile | Volla United Academy';
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex,follow');
+    }
+  };
   const lowerSlug = /^[a-z0-9]+-[a-z0-9-]+$/;
   if (!lowerSlug.test(slug) && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(legacyId || '')) return unavailable();
   function prepareLift() {
@@ -71,7 +78,7 @@
     const response = await fetch(base+'vu_public_player_profiles?'+params,{headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
     if (!response.ok) return unavailable();
     const [player] = await response.json();
-    if (!player || !lowerSlug.test(player.profile_slug) || !/^[a-z0-9-]+$/.test(player.roster_slug)) return unavailable();
+    if (!player || !lowerSlug.test(player.profile_slug) || !/^[a-z0-9-]+$/.test(player.roster_slug)) return unavailable(true);
     if (legacyId) {
       location.replace('/'+player.profile_slug+'/'+location.hash);
       return;
@@ -91,6 +98,7 @@
     byId('role').textContent = ({P:'Portiere',D:'Difensore',C:'Centrocampista',A:'Attaccante',J:'Jolly'})[player.role_code] || '';
     byId('access').href = 'https://app.vollaunitedacademy.com/?player='+id;
     appendStat('Anno di nascita',player.birth_year);
+    byId('public-summary')?.remove();
     byId('status').hidden = true;
     byId('profile').hidden = false;
     void renderSeasonStats(id,player.role_code);

@@ -1371,7 +1371,9 @@
         "awayTeam": "B.A. PORTICI 2021",
         "score": "—",
         "venue": "GIORNATA 14",
-        "round": 14
+        "round": 14,
+        "stadium": "Stadio Paolo Borsellino",
+        "stadiumAddress": "Via San Giorgio, Volla (NA)"
       },
       {
         "date": "2026-12-20",

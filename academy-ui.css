@@ -1,0 +1,76 @@
+/* Navigazione comune */
+html {scroll-padding-top:145px}
+.vu-common-header {box-shadow:0 5px 18px #0002}
+.vu-common-header .header {border-bottom:1px solid #ffffff19}
+.vu-common-header .vu-header-social a,.vu-common-header button.menu {border-radius:8px}
+.vu-common-header .navlinks a:hover,.vu-common-header .navlinks a:focus-visible {color:#ff637d}
+:where(a,button,input,select):focus-visible {outline:3px solid #ed3556;outline-offset:3px}
+@media(min-width:1350px){
+  .vu-common-header .navlinks>a {font-size:11px}
+}
+@media(max-width:760px){
+  .vu-common-header .navlinks.open {gap:0;padding:8px 20px 24px;overscroll-behavior:contain}
+  .vu-common-header .navlinks.open>a {display:flex;align-items:center;min-height:46px;font-size:12px;border-bottom:1px solid #ffffff18}
+}
+/* Fasce sponsor e risultati */
+aside.sponsor-marquee {padding:10px 0;background:#101014}
+.sponsor-marquee .sponsor-marquee-title {margin-bottom:5px;color:#c4c4cd}
+.sponsor-gold-bar .sponsor-marquee-title {color:#e7cc91}
+.sponsor-marquee .sponsor-marquee-item {height:64px}
+section.vu-results-strip {padding:14px 12px;background:linear-gradient(110deg,#16161b,#24232a,#16161b)}
+.vu-results-strip .vu-results-label {color:#e4e3e7;letter-spacing:1.55px}
+.vu-results-strip .vu-results-score {font-variant-numeric:tabular-nums;background:#bc1032;padding:3px 14px;border-radius:7px;box-shadow:0 3px 12px #0003}
+.vu-results-strip .vu-results-meta {font-size:12px;color:#d4d3dc}
+/* Giorno gara */
+section.united-next-match,.vu-team .vu-team-hero {
+  background:linear-gradient(115deg,transparent 58%,#ffffff04 58% 69%,transparent 69%),
+    radial-gradient(ellipse at 86% 0%,#9f1233,transparent 56%),
+    linear-gradient(120deg,#0d0e13,#28111d 65%,#110f15)
+}
+section.united-next-match {padding:clamp(24px,3vw,42px) 0}
+.united-next-match .united-next-kicker {line-height:1.6;letter-spacing:.13em;color:#f7d8df;text-wrap:balance}
+section.united-next-match h2 {margin:10px 0 22px;line-height:1.03}
+section.united-next-match h2 span {color:#ff4665}
+.united-next-match .united-versus {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);max-width:680px;margin:auto;gap:12px;align-items:start}
+.united-next-match .united-versus>div {width:100%;gap:10px;overflow-wrap:anywhere}
+.united-next-match .united-versus>:only-child {grid-column:1/-1}
+.united-next-match .united-versus>b:not(.united-live-score) {align-self:center;color:#fff;font-size:22px}
+.united-versus img {filter:drop-shadow(0 6px 9px #0004)}
+.united-next-match .united-next-date {margin:22px 0 10px;line-height:1.5;text-wrap:balance}
+section.united-next-match .united-next-note {font-size:12px;color:#dfcfd6;line-height:1.5}
+.united-next-match .united-countdown {max-width:460px}
+.united-next-match .united-countdown>div {padding:12px 2px;background:#ffffff0b;border-radius:9px}
+.united-next-match .united-countdown b {font-size:clamp(26px,4vw,40px)}
+@media(max-width:600px){
+  .sponsor-marquee .sponsor-marquee-item {height:52px;width:132px}
+  .vu-results-strip .vu-results-stage {min-height:52px}
+  .vu-results-strip .vu-results-score {padding:4px 9px}
+  .united-next-match .united-versus img,.united-next-match .united-opponent-crest {width:76px;height:86px}
+  .united-next-match .united-next-date {font-size:13px}
+  .united-next-match .united-countdown small {font-size:9px;letter-spacing:.04em}
+}
+/* Notizie */
+.vu-home-news .vu-home-news-grid {max-width:none;gap:16px}
+.vu-home-news-grid .vu-home-news-card {border-radius:12px;box-shadow:0 5px 18px #17151c09}
+.vu-home-news-grid .vu-home-news-date {line-height:1.55}
+.vu-home-news-grid .vu-home-news-card p {font-size:13px;color:#54545b}
+.vu-home-news-grid .vu-home-news-card h3 {overflow-wrap:anywhere}
+@media(min-width:1024px){
+  .vu-home-news .vu-home-news-grid:has(>.vu-home-news-card:nth-child(5):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vu-home-news-grid:has(>.vu-home-news-card:nth-child(5):last-child)>.vu-home-news-card:first-child {grid-column:1/-1;grid-template-columns:40% 1fr;background:#16161b;color:white}
+  .vu-home-news-grid>.vu-home-news-card:first-child>img {max-height:300px}
+  .vu-home-news-grid>.vu-home-news-card:first-child h3 {font-size:clamp(26px,3vw,42px);color:inherit}
+  .vu-home-news-grid:has(>.vu-home-news-card:nth-child(5):last-child)>:first-child p {color:#dedee5}
+  .vu-home-news-grid:has(>.vu-home-news-card:nth-child(5):last-child)>:first-child span {color:#ff8197}
+}
+@media(max-width:600px){
+  .vu-home-news-grid>.vu-home-news-card:first-child {grid-template-columns:1fr}
+  .vu-home-news-grid>.vu-home-news-card:first-child>img {height:55vw;max-height:290px}
+  .vu-home-news-grid>.vu-home-news-card:first-child h3 {font-size:24px}
+  .vu-home-news-grid .vu-home-news-card p {font-size:12px}
+}
+dl.academy-quick-info {gap:12px}
+dl.academy-quick-info>div {border-radius:10px;padding:16px;background:#ffffff09}
+dl.academy-quick-info dd a {display:inline-block;padding:6px 0;text-underline-offset:4px}
+.vu-team-hero h1 {text-wrap:balance;overflow-wrap:anywhere}
+.united-versus>.united-live-score {align-self:center}

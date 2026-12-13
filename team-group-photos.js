@@ -13,6 +13,18 @@
   const val=(byHref||[card.dataset.year,card.dataset.group].filter(Boolean).join('-')).toLowerCase().replace('/','-');
   return ['2021','2022'].includes(val)?'2021-22':val;
  }
+ function decorate(card){
+  const photo=card.querySelector('img'),year=card.querySelector('.year'),kicker=card.querySelector('.kicker'),name=card.querySelector('.name'),arrow=card.querySelector('.card-arrow');
+  if(!photo||!name||card.classList.contains('team-card-editorial'))return;
+  const art=document.createElement('span'),copy=document.createElement('span');
+  art.className='team-card-art';copy.className='team-card-copy';
+  if(year)art.append(year);
+  art.append(photo);
+  if(kicker)copy.append(kicker);
+  copy.append(name);
+  if(arrow)copy.append(arrow);
+  card.replaceChildren(art,copy);card.classList.add('team-card-editorial');
+ }
  async function fetchPhoto(key){
   if(!fetched.has(key)){
    fetched.set(key,(async()=>{
@@ -30,7 +42,7 @@
   const key=slug(card);
   if(!allow.test(key))return;
   const data=await fetchPhoto(key);if(!data||!card.isConnected)return;
-  const old=card.querySelector('img');if(!old)return;
+  const old=card.querySelector('.team-card-art img');if(!old)return;
   const photo=new Image();photo.alt='Foto di squadra Volla United '+(card.querySelector('.name')?.innerText||key).replace(/\s+/g,' ').trim();
   photo.className='team-group-cover';photo.width=700;photo.height=487;photo.decoding='async';photo.src=data;
   try{await photo.decode();}catch{return;}
@@ -44,7 +56,7 @@
   for(const entry of entries)if(entry.isIntersecting){io.unobserve(entry.target);enqueue(entry.target);}
  },{rootMargin:'150px'}):null;
  function scan(){
-  for(const card of grid.querySelectorAll('.team-card'))if(!seen.has(card)){seen.add(card);if(io)io.observe(card);else enqueue(card);}
+  for(const card of grid.querySelectorAll('.team-card'))if(!seen.has(card)){seen.add(card);decorate(card);if(io)io.observe(card);else enqueue(card);}
  }
  new MutationObserver(scan).observe(grid,{childList:true});
  scan();

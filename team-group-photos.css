@@ -1,4 +1,53 @@
-#teams-grid .team-card.has-team-group-cover .year{opacity:.42}
-#teams-grid .team-card img.team-group-cover{width:100%;height:125px;max-width:none;object-fit:contain;object-position:center;filter:none;background:#101014;border:1px solid #ffffff20;border-radius:4px}
-@media (max-width:820px){#teams-grid .team-card img.team-group-cover{height:110px}}
-@media (max-width:540px){#teams-grid .team-card img.team-group-cover{height:100px}}
+/* Team directory: a single consistent layout for photos and club crests. */
+#teams-grid .team-card.team-card-editorial {
+ display:grid;grid-template-rows:auto 1fr;width:100%;min-height:0;padding:0;
+ background:#1b1b20;border:1px solid #ffffff20;border-radius:12px;
+ box-shadow:0 10px 24px #0003;isolation:isolate
+}
+#teams-grid .team-card.team-card-editorial[hidden]{display:none!important}
+#teams-grid .team-card.team-card-editorial:before{display:none}
+#teams-grid .team-card-editorial:hover{transform:translateY(-3px);border-color:#e22949}
+#teams-grid .team-card-art {
+ position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:700/487;
+ background:radial-gradient(ellipse at 56% 30%,#632236 0,#321627 49%,#17151c 100%);
+ border-bottom:2px solid #da1235
+}
+#teams-grid .team-card-art .year {
+ position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);
+ color:#ffd0d21a;font-size:clamp(54px,9vw,145px);line-height:1;letter-spacing:-.08em;
+ white-space:nowrap;pointer-events:none
+}
+#teams-grid .team-card-editorial .team-card-art img {
+ display:block;position:relative;width:28%;height:68%;object-fit:contain;filter:drop-shadow(0 8px 8px #0008);
+ margin:0;padding:0;background:none;border:0;border-radius:0
+}
+#teams-grid .team-card-editorial.has-team-group-cover .team-card-art .year{display:none}
+#teams-grid .team-card-editorial .team-card-art img.team-group-cover {
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none
+}
+#teams-grid .team-card-copy {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;
+ row-gap:6px;column-gap:9px;align-content:center;
+ min-height:94px;padding:13px 15px 15px;
+ background:linear-gradient(150deg,#24232a,#17171c 70%)
+}
+#teams-grid .team-card-copy .kicker {
+ grid-column:1;grid-row:1;margin:0;color:#e5a5ad;font-size:9px;letter-spacing:.11em;font-weight:800;line-height:1.2
+}
+#teams-grid .team-card-copy .name {
+ grid-column:1;grid-row:2;margin:0;min-width:0;color:#fff;
+ font-size:clamp(19px,2.2vw,29px);line-height:1;overflow-wrap:normal
+}
+#teams-grid .team-card-copy .card-arrow {
+ grid-column:2;grid-row:1 / 3;align-self:center;position:static;display:grid;place-items:center;
+ width:32px;height:32px;aspect-ratio:1;border:1px solid #ff6a7e65;border-radius:50%;
+ color:#ff8091;background:#c0183629;font:700 19px/1 Arial,sans-serif
+}
+@media (max-width:540px){
+ #teams-grid .team-card.team-card-editorial{border-radius:8px}
+ #teams-grid .team-card-copy{min-height:78px;padding:10px 8px 11px;gap:6px 5px}
+ #teams-grid .team-card-copy .kicker{font-size:7px;letter-spacing:.09em}
+ #teams-grid .team-card-copy .name{font-size:clamp(16px,4.9vw,23px)}
+ #teams-grid .team-card-copy .card-arrow{width:24px;height:24px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){#teams-grid .team-card.team-card-editorial{transition:none}}

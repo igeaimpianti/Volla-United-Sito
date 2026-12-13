@@ -1,6 +1,9 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b");
 const root=document.getElementById('vu-home-news-grid');
+const featuredCovers=new Map([
+ ['volla-united-cuore-e-carattere-battuto-il-b-a-portici-2021-per-3-','/assets/volla-portici-2026-12-13-wide.webp']
+]);
 if(root){
  const {data,error}=await db.from('news_articles').select('id,slug,title,excerpt,content,cover_url,category,published_at,created_at').eq('published',true).order('published_at',{ascending:false}).limit(5);
  root.replaceChildren();
@@ -12,14 +15,25 @@ if(root){
   if(item.cover_url){
    const media=document.createElement('div');media.className='vu-home-news-media';
    const img=document.createElement('img');img.alt='Fotografia: '+item.title;img.loading='lazy';img.decoding='async';
-   if(root.childElementCount===0)img.fetchPriority='high';
+   const isLead=root.childElementCount===0;
+   const wide=isLead&&featuredCovers.get(item.slug);
+   if(isLead)img.fetchPriority='high';
+   const picture=wide?document.createElement('picture'):null;
+   const source=wide?document.createElement('source'):null;
+   if(source){source.media='(max-width: 600px), (min-width: 1024px)';source.srcset=wide;picture.append(source,img);}
    img.addEventListener('load',()=>{
-    media.classList.toggle('is-portrait',img.naturalHeight>img.naturalWidth);
+    const fitted=Boolean(wide&&(img.currentSrc||img.src)===new URL(wide,document.baseURI).href);
+    media.classList.toggle('is-fitted',fitted);
+    media.querySelector('.vu-home-news-backdrop')?.remove();
+    if(fitted)return;
     const backdrop=document.createElement('img');backdrop.className='vu-home-news-backdrop';backdrop.alt='';
     backdrop.setAttribute('aria-hidden','true');backdrop.decoding='async';backdrop.src=img.currentSrc||img.src;media.prepend(backdrop);
-   },{once:true});
-   img.addEventListener('error',()=>media.replaceWith(makePlaceholder()),{once:true});
-   media.append(img);card.append(media);img.src=item.cover_url;
+   });
+   img.addEventListener('error',()=>{
+    if(source?.isConnected&&(img.currentSrc||img.src)===new URL(wide,document.baseURI).href){source.remove();return;}
+    media.replaceWith(makePlaceholder());
+   });
+   media.append(picture||img);card.append(media);img.src=item.cover_url;
   }else card.append(makePlaceholder());
   const copy=document.createElement('div');copy.className='vu-home-news-copy';
   const date=document.createElement('span');date.className='vu-home-news-date';date.textContent=new Date(item.published_at||item.created_at).toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});

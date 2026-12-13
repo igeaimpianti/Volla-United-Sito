@@ -120,13 +120,14 @@
 <style id="vu-home-media-polish">
 .sponsor-gold-bar{overflow:visible;overflow:clip;padding-top:0;background:#101014}
 .sponsor-gold-bar>.sponsor-marquee-title{position:sticky;top:var(--vu-home-header-height,0px);z-index:2;min-height:36px;display:grid;place-items:center;margin:0 0 5px;padding:8px 12px;color:#ffe4a8;background:#101014;font-size:12px;line-height:1.35;font-weight:900;letter-spacing:.18em}
-.vu-home-news-grid .vu-home-news-media{position:relative;display:grid;place-items:center;min-width:0;min-height:135px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 34% 30%,#552631,#1b141a 75%)}
-.vu-home-news-media>img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center}
+.vu-home-news-grid .vu-home-news-media{position:relative;display:grid;place-items:center;min-width:0;min-height:120px;max-height:165px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 34% 30%,#552631,#1b141a 75%)}
+.vu-home-news-media picture{display:contents}
+.vu-home-news-media img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;object-position:center}
 .vu-home-news-media>img.vu-home-news-backdrop{object-fit:cover;filter:blur(19px) brightness(.46) saturate(.82);transform:scale(1.13);pointer-events:none}
-@media(min-width:1024px){.vu-home-news-grid>.vu-home-news-card:first-child>.vu-home-news-media{min-height:clamp(216px,24vw,310px)}}
-@media(max-width:600px){.vu-home-news-grid>.vu-home-news-card:first-child>.vu-home-news-media{height:auto;min-height:0;aspect-ratio:16/9}
-.vu-home-news-grid>.vu-home-news-card:first-child>.vu-home-news-media.is-portrait{height:clamp(230px,76vw,355px);aspect-ratio:auto}}
-@media(max-width:560px){.vu-home-news-grid .vu-home-news-media{min-height:128px}}
+.vu-home-news-media.is-fitted picture img{object-fit:cover}
+@media(min-width:1024px){.vu-home-news-grid>.vu-home-news-card:first-child>.vu-home-news-media{min-height:220px;max-height:300px;aspect-ratio:5/3}}
+@media(max-width:600px){.vu-home-news-grid>.vu-home-news-card:first-child>.vu-home-news-media{height:55vw;min-height:115px;max-height:290px}}
+@media(max-width:560px){.vu-home-news-grid .vu-home-news-media{min-height:115px;max-height:150px}}
 </style></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <div class="vu-common-header"><div class="utility utility-with-centered-motto"><div class="shell utility-centered"><span class="utility-location">VOLLA · NAPOLI</span><span class="utility-motto">IL CALCIO È UNA STORIA DA VIVERE INSIEME</span><div class="utility-quick-links"><a class="utility-trial" href="https://wa.me/393347993365?text=Ciao%20Volla%20United%20Academy%21%20Vorrei%20informazioni%20per%20un%20allenamento%20di%20prova.%20Annata%3A%20" target="_blank" rel="noopener noreferrer" aria-label="Fai una prova con noi su WhatsApp"><svg aria-hidden="true" focusable="false" width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20.7 11.6a8.6 8.6 0 0 1-12.5 7.7l-4.9 1.3 1.3-4.8a8.6 8.6 0 1 1 16.1-4.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.8 7.7c.5-.3 1 .8 1.4 1.6.1.3-.1.6-.6 1 .6 1.5 1.7 2.6 3.2 3.3.4-.5.8-.9 1.1-.7.7.3 1.8.8 1.9 1 .1.5-.5 1.3-1.3 1.5-2.4.4-6.1-2.7-6.7-5.3-.2-1 .2-2 .9-2.4Z" fill="currentColor"/></svg>FAI UNA PROVA CON NOI</a><a href="https://app.vollaunitedacademy.com/" target="_blank" rel="noopener">AREA GENITORI & MISTER →</a></div></div></div>
@@ -590,4 +591,4 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
   sync();
   if(typeof ResizeObserver==='function')new ResizeObserver(sync).observe(header);
   else window.addEventListener('resize',sync,{passive:true});
-})();</script><script type="module" src="/news-home.js?v=6"></script><script src="/youth-navigation.js?v=20261203-nav"></script><script defer src="/team-group-photos.js?v=2"></script></body></html>
+})();</script><script type="module" src="/news-home.js?v=7"></script><script src="/youth-navigation.js?v=20261203-nav"></script><script defer src="/team-group-photos.js?v=2"></script></body></html>

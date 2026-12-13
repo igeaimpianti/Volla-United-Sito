@@ -8,8 +8,19 @@ if(root){
  else if(!data?.length){const p=document.createElement('p');p.textContent='Le nuove notizie della società saranno pubblicate qui.';root.append(p)}
  else for(const item of data){
   const card=document.createElement('a');card.className='vu-home-news-card';card.href='/notizie/'+encodeURIComponent(item.slug||item.id)+'.html';
-  if(item.cover_url){const img=document.createElement('img');img.src=item.cover_url;img.alt='Fotografia: '+item.title;img.loading='lazy';card.append(img)}
-  else{const image=document.createElement('div');image.className='vu-home-news-placeholder';image.textContent='VOLLA UNITED';card.append(image)}
+  const makePlaceholder=()=>{const image=document.createElement('div');image.className='vu-home-news-placeholder';image.textContent='VOLLA UNITED';return image};
+  if(item.cover_url){
+   const media=document.createElement('div');media.className='vu-home-news-media';
+   const img=document.createElement('img');img.alt='Fotografia: '+item.title;img.loading='lazy';img.decoding='async';
+   if(root.childElementCount===0)img.fetchPriority='high';
+   img.addEventListener('load',()=>{
+    media.classList.toggle('is-portrait',img.naturalHeight>img.naturalWidth);
+    const backdrop=document.createElement('img');backdrop.className='vu-home-news-backdrop';backdrop.alt='';
+    backdrop.setAttribute('aria-hidden','true');backdrop.decoding='async';backdrop.src=img.currentSrc||img.src;media.prepend(backdrop);
+   },{once:true});
+   img.addEventListener('error',()=>media.replaceWith(makePlaceholder()),{once:true});
+   media.append(img);card.append(media);img.src=item.cover_url;
+  }else card.append(makePlaceholder());
   const copy=document.createElement('div');copy.className='vu-home-news-copy';
   const date=document.createElement('span');date.className='vu-home-news-date';date.textContent=new Date(item.published_at||item.created_at).toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
   const title=document.createElement('h3');title.textContent=item.title;

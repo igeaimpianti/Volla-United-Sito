@@ -224,6 +224,20 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     return Date.parse(match.date+'T'+(match.time||'15:00')+':00'+offset);
   };
   let target=null,activeId='';
+  let cupFixture=null;
+  const loadCupFixture=async()=>{
+    try{
+      const response=await fetch('./first-team-cup.json',{cache:'no-store',signal:AbortSignal.timeout(3500)});
+      if(response.status===404){cupFixture=null;return;}
+      if(response.ok)cupFixture=await response.json();
+    }catch(err){console.warn('Calendario Coppa:',err);}
+  };
+  const cupGame=now=>{
+    const cup=cupFixture;
+    if(!cup||cup.status!=='scheduled'||!(now<Date.parse(cup.expiresAt)))return null;
+    const start=kickoff(cup);
+    return Number.isFinite(start)?{match:cup,start}:null;
+  };
   const volla=name=>/VOLLA\s*UNITED/i.test(String(name||''));
   const completed=score=>/^\s*\d+\s*[-–:]\s*\d+\s*$/.test(String(score||''));
   const isImbriani=name=>/\bIMBRIANI\s+TEAM\b/i.test(String(name||''));
@@ -464,13 +478,22 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     if(loading)return;
     loading=true;
     try{
-      const response=await fetch('./site-data.json?v=20261115b',{cache:'no-store'});
+      const [response]=await Promise.all([
+        fetch('./site-data.json?v=20261115b',{cache:'no-store'}),
+        loadCupFixture(),
+      ]);
       if(!response.ok)throw Error('calendario non disponibile');
       const data=await response.json();
       const rows=(data.firstTeam&&data.firstTeam.fullCalendar)||[];
       const now=Date.now();
+      const cup=cupGame(now);
+      // Use the published league kickoff if the league widget is temporarily unavailable.
+      const publishedTime=match=>match.date==='2026-12-20'&&match.round===15&&isImbriani(match.homeTeam)&&volla(match.awayTeam)?'14:30':'';
       const fixtures=rows.filter(m=>(volla(m.homeTeam)||volla(m.awayTeam))&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||''))
-        .map(match=>({match,start:kickoff({...match,...schedules.get(matchKey(match))})}))
+        .map(match=>{
+          if(!match.time)match.time=publishedTime(match);
+          return {match,start:kickoff({...match,...schedules.get(matchKey(match))})};
+        })
         .filter(({match,start})=>Number.isFinite(start)&&!/rinviat|postpon|annullat|cancel/i.test([match.status,match.venue,match.score].join(' ')))
         .sort((a,b)=>a.start-b.start);
       const today=romeDate.format(now);
@@ -486,11 +509,11 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       };
       const upcoming=fixtures.find(game=>!completed(game.match.score)&&
         (game.start>now||game.match.date===today&&!game.match.time&&!schedules.has(matchKey(game.match))));
-      await refreshSchedule(upcoming);
+      if(!cup)await refreshSchedule(upcoming);
       // A stale local date can initially select the previous fixture. Load the new selection now.
       const following=fixtures.filter(game=>game.start>now&&!completed(game.match.score))
         .sort((a,b)=>a.start-b.start)[0];
-      if(following&&following!==upcoming)await refreshSchedule(following);
+      if(!cup&&following&&following!==upcoming)await refreshSchedule(following);
       const matches=fixtures.map(game=>{
         const schedule=schedules.get(matchKey(game.match));
         if(!schedule)return game;
@@ -501,7 +524,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const previous=matches.findLast(game=>game.start<=now);
       const candidate=matches.find(game=>game.match.date===today&&!completed(game.match.score))||
         (previous&&now-previous.start<4*60*60*1000?previous:null);
-      if(candidate&&!completed(candidate.match.score)){
+      if(!cup&&candidate&&!completed(candidate.match.score)){
         try{
           const snapshot=await readWidget(candidate.match);
           if(snapshot&&(!widgetResult?.finished||matchKey(widgetResult.match)!==matchKey(snapshot.match)||snapshot.finished)){
@@ -518,17 +541,20 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       updateResults(rows,now);
       renderMatchReplays(rows,now);
       const awaitingResult=previous&&now-previous.start<4*60*60*1000&&!completed(previous.match.score);
-      const live=currentWidget&&!currentWidget.finished?currentWidget:null;
+      const live=!cup&&currentWidget&&!currentWidget.finished?currentWidget:null;
+      const cupInProgress=Boolean(cup&&now>=cup.start);
       liveOnScreen=live;
       liveStream.hidden=!live;
       renderScorers(live);
       const heading=section.querySelector('h2');
-      const headingText=live?'PARTITA IN CORSO':'LA PROSSIMA SFIDA';
-      if(heading.textContent!==headingText)heading.innerHTML=live?'PARTITA <span>IN CORSO</span>':'LA PROSSIMA <span>SFIDA</span>';
-      const selected=live?candidate:awaitingResult?previous:matches.find(game=>game.start>now&&!completed(game.match.score));
+      const headingText=live?'PARTITA IN CORSO':cupInProgress?'GARA DI COPPA':'LA PROSSIMA SFIDA';
+      if(heading.textContent!==headingText)heading.innerHTML=live?'PARTITA <span>IN CORSO</span>':cupInProgress?'GARA <span>DI COPPA</span>':'LA PROSSIMA <span>SFIDA</span>';
+      const selected=cup||(live?candidate:awaitingResult?previous:matches.find(game=>game.start>now&&!completed(game.match.score)));
       const next=selected?.match;
       paintVenue(next);
-      countdown.style.display=next&&!live&&!awaitingResult&&next.time?'':'none';
+      const showCountdown=Boolean(next?.time&&!live&&(cup?!cupInProgress:!awaitingResult));
+      countdown.style.display=showCountdown?'':'none';
+      kicker.textContent=cup?'⚽ PRIMA SQUADRA · COPPA CAMPANIA PROMOZIONE · QUARTI DI FINALE (ANDATA)':'⚽ PRIMA SQUADRA · PROMOZIONE CAMPANIA · GIRONE B';
       if(!next){
         versus.replaceChildren();
         dateLine.textContent='PROSSIMA GARA DA CONFERMARE';
@@ -553,8 +579,8 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       center.classList.toggle('united-live-score',Boolean(live));
       if(live)paintLiveClock();
       else dateLine.textContent=dateLine.dataset.scheduledLabel;
-      note.textContent=live?'Dati da Tuttocampo · ~ indica un minuto stimato.':awaitingResult?'In attesa del risultato finale.':next.time?'Gara in programma secondo il calendario disponibile. Orario soggetto a variazioni.':'Orario non ancora confermato.';
-      target=!live&&!awaitingResult&&next.time?selected.start:null;
+      note.textContent=cup?(cupInProgress?'In attesa della conferma del risultato finale.':'Andata dei quarti di finale di Coppa.'):live?'Dati da Tuttocampo · ~ indica un minuto stimato.':awaitingResult?'In attesa del risultato finale.':next.time?'Gara in programma secondo il calendario disponibile. Orario soggetto a variazioni.':'Orario non ancora confermato.';
+      target=showCountdown?selected.start:null;
     }catch(err){
       console.warn('Prossima gara:',err);
       paintVenue(null);

@@ -3,7 +3,13 @@
   const legacyId = slug === 'scheda.html' ? new URLSearchParams(location.search).get('player') : null;
   const byId = key => document.getElementById(key);
   const unavailable = (removed = false) => {
-    byId('status').textContent = 'Scheda momentaneamente non disponibile.';
+    const status = byId('status');
+    if (!removed && byId('public-summary')) {
+      status.hidden = true;
+      return;
+    }
+    status.textContent = 'Scheda momentaneamente non disponibile.';
+    status.hidden = false;
     if (removed) {
       byId('public-summary')?.remove();
       document.title = 'Scheda non disponibile | Volla United Academy';
@@ -77,8 +83,11 @@
     const params = new URLSearchParams({select:'player_id,profile_slug,roster_slug,first_name,last_name,jersey_number,role_code,birth_year',...filter});
     const response = await fetch(base+'vu_public_player_profiles?'+params,{headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
     if (!response.ok) return unavailable();
-    const [player] = await response.json();
-    if (!player || !lowerSlug.test(player.profile_slug) || !/^[a-z0-9-]+$/.test(player.roster_slug)) return unavailable(true);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) return unavailable();
+    const [player] = rows;
+    if (!player) return unavailable(true);
+    if (!lowerSlug.test(player.profile_slug) || !/^[a-z0-9-]+$/.test(player.roster_slug)) return unavailable();
     if (legacyId) {
       location.replace('/'+player.profile_slug+'/'+location.hash);
       return;

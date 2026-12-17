@@ -7,6 +7,7 @@ const valid=s=>typeof s==='string' && /^[a-z0-9]+-[a-z0-9-]+$/.test(s);
 const validRoster=s=>typeof s==='string' && /^(?:juniores|prima-squadra|[0-9]{4}(?:-[a-z0-9]+)*)$/.test(s);
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const site='https://www.vollaunitedacademy.com';
+const roles=new Map([['P','Portiere'],['D','Difensore'],['C','Centrocampista'],['A','Attaccante'],['J','Jolly']]);
 const rosterPath=s=>s==='juniores'||s==='prima-squadra'?s+'.html':'categorie/'+s+'.html';
 const listStart='<!-- vu:profile-links -->', listEnd='<!-- /vu:profile-links -->';
 const tracked='profile-routes.json';
@@ -18,7 +19,7 @@ const scriptHash=createHash('sha256').update(await fs.readFile('scheda-calciator
 const profileShell=shell.replace(/src="\/scheda-calciatore\.js(?:\?[^"]*)?"/, 'src="/scheda-calciatore.js?v='+scriptHash+'"');
 const source=[];
 for(let offset=0;;offset+=500){
-  const res=await fetch(origin+'?select=profile_slug,roster_slug,first_name,last_name&order=profile_slug.asc&limit=500&offset='+offset,{headers,signal:AbortSignal.timeout(15000)});
+  const res=await fetch(origin+'?select=profile_slug,roster_slug,first_name,last_name,role_code&order=profile_slug.asc&limit=500&offset='+offset,{headers,signal:AbortSignal.timeout(15000)});
   if(!res.ok)throw Error('Profili pubblici non disponibili: '+res.status);
   const rows=await res.json();
   if(!Array.isArray(rows)||!rows.every(r=>valid(r.profile_slug)&&validRoster(r.roster_slug)&&[r.first_name,r.last_name].every(n=>typeof n==='string'&&n.trim()&&n.length<=120)))throw Error('Elenco profili malformato');
@@ -42,13 +43,14 @@ for(const row of source){
   }
   const links=rosters.get(roster);
   const title=fullName+' | Volla United Academy';
+  const role=roles.get(row.role_code);
   const baseShell=profileShell.replace('content="noindex,follow"', 'content="index,follow,noimageindex"')
     .replace('<title>Scheda calciatore | Volla United Academy</title>',
       '<title>'+title+'</title>\n<link rel="canonical" href="'+site+'/'+slug+'/">'+
       '\n<meta name="description" content="Scheda di '+fullName+' nella rosa '+esc(team)+' del Volla United.">')
     .replace('<p class="frame" id="status"',
-      '<section class="frame" id="public-summary"><h1>'+fullName+'</h1><p>Volla United · '+esc(team)+'</p></section>'+
-      '<p class="frame" id="status"')
+      '<section class="frame" id="public-summary"><h1>'+fullName+'</h1><p>Volla United · '+esc(team)+(role?' · '+role:'')+'</p></section>'+
+      '<p hidden class="frame" id="status"')
     .replace('id="back-roster" href="/squadre.html"', 'id="back-roster" href="/'+roster+'#rosa"');
   if(links)links.push('<li><a href="/'+slug+'/">'+fullName+'</a></li>');
   const name=slug+'/index.html';

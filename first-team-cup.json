@@ -1,11 +1,14 @@
 {
-  "id": "coppa-2026-12-16-caprese-volla",
-  "homeTeam": "G.B. CAPRESE",
-  "awayTeam": "VOLLA UNITED",
-  "date": "2026-12-16",
-  "time": "14:30",
-  "stadium": "Stadio San Costanzo",
-  "stadiumAddress": "Via Palazzo Amore, Capri (NA)",
-  "status": "finished",
-  "expiresAt": "2026-12-17T09:00:00+01:00"
+  "id": "coppa-2027-01-20-volla-caprese",
+  "homeTeam": "VOLLA UNITED",
+  "awayTeam": "G.B. CAPRESE",
+  "date": "2027-01-20",
+  "time": "15:00",
+  "timeProvisional": true,
+  "status": "scheduled",
+  "leg": "RITORNO",
+  "firstLegScore": "1–1",
+  "afterLeagueRound": 18,
+  "afterLeagueOpponent": "CITTA DI GRAGNANO",
+  "expiresAt": "2027-01-21T00:00:00+01:00"
 }

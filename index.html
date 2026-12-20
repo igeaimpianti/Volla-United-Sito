@@ -218,6 +218,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     }
   };
   const romeOffset=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',timeZoneName:'longOffset'});
+  const nextLeg=match=>match.leg==='RITORNO'?'RITORNO':'ANDATA';
   const kickoff=match=>{
     const midday=new Date(match.date+'T12:00:00Z');
     const offset=romeOffset.formatToParts(midday).find(part=>part.type==='timeZoneName').value.slice(3);
@@ -232,9 +233,10 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       if(response.ok)cupFixture=await response.json();
     }catch(err){console.warn('Calendario Coppa:',err);}
   };
-  const cupGame=now=>{
+  const cupGame=(now,rows)=>{
     const cup=cupFixture;
     if(!cup||cup.status!=='scheduled'||!(now<Date.parse(cup.expiresAt)))return null;
+    if(cup.afterLeagueRound&&!rows.some(match=>cupPrecedingMatch(cup,match)&&completed(match.score)&&match.date<=romeDate.format(now)))return null;
     const start=kickoff(cup);
     return Number.isFinite(start)?{match:cup,start}:null;
   };
@@ -302,6 +304,11 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     const a=teamKey(left),b=teamKey(right);
     if((a==='BOCAACADEMY'&&b==='BAPORTICI')||(a==='BAPORTICI'&&b==='BOCAACADEMY'))return true;
     return Boolean(a&&b&&(a===b||Math.min(a.length,b.length)>=10&&(a.startsWith(b)||b.startsWith(a))));
+  };
+  const cupPrecedingMatch=(cup,match)=>{
+    if(match.round!==cup.afterLeagueRound||!match.date||match.date>=cup.date)return false;
+    const home=volla(match.homeTeam), away=volla(match.awayTeam);
+    return home!==away&&sameTeam(home?match.awayTeam:match.homeTeam,cup.afterLeagueOpponent||'');
   };
   const matchKey=match=>[match.date,match.round,match.homeTeam,match.awayTeam].join('|');
   const matchUrls=new Map();
@@ -489,7 +496,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const data=await response.json();
       const rows=(data.firstTeam&&data.firstTeam.fullCalendar)||[];
       const now=Date.now();
-      const cup=cupGame(now);
+      let cup=cupGame(now,rows);
       // Use the published league kickoff if the league widget is temporarily unavailable.
       const publishedTime=match=>match.date==='2026-12-20'&&match.round===15&&isImbriani(match.homeTeam)&&volla(match.awayTeam)?'14:30':'';
       const fixtures=rows.filter(m=>(volla(m.homeTeam)||volla(m.awayTeam))&&/^\d{4}-\d{2}-\d{2}$/.test(m.date||''))
@@ -525,7 +532,11 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
         return {match:game.match,start:kickoff(game.match)};
       }).sort((a,b)=>a.start-b.start);
       const previous=matches.findLast(game=>game.start<=now);
-      const candidate=matches.find(game=>game.match.date===today&&!completed(game.match.score))||
+      // Keep checking the specific league game if the final score arrives late.
+      const cupGate=cupFixture?.afterLeagueRound&&cupFixture.status==='scheduled'&&now<kickoff(cupFixture)
+        ?matches.find(game=>cupPrecedingMatch(cupFixture,game.match)&&game.start<=now&&!completed(game.match.score))
+        :null;
+      const candidate=cupGate||matches.find(game=>game.match.date===today&&!completed(game.match.score))||
         (previous&&now-previous.start<4*60*60*1000?previous:null);
       if(!cup&&candidate&&!completed(candidate.match.score)){
         try{
@@ -541,9 +552,12 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const currentWidget=candidate&&widgetResult&&matchKey(widgetResult.match)===matchKey(candidate.match)&&
         !completed(candidate.match.score)?widgetResult:null;
       if(currentWidget?.finished)candidate.match.score=currentWidget.score;
+      cup=cupGame(now,rows);
       updateResults(rows,now);
       renderMatchReplays(rows,now);
-      const awaitingResult=previous&&now-previous.start<4*60*60*1000&&!completed(previous.match.score);
+      const awaitingGame=(cupGate&&!completed(cupGate.match.score)?cupGate:null)||
+        (previous&&now-previous.start<4*60*60*1000&&!completed(previous.match.score)?previous:null);
+      const awaitingResult=Boolean(awaitingGame);
       const live=!cup&&currentWidget&&!currentWidget.finished?currentWidget:null;
       const cupInProgress=Boolean(cup&&now>=cup.start);
       liveOnScreen=live;
@@ -552,12 +566,12 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       const heading=section.querySelector('h2');
       const headingText=live?'PARTITA IN CORSO':cupInProgress?'GARA DI COPPA':'LA PROSSIMA SFIDA';
       if(heading.textContent!==headingText)heading.innerHTML=live?'PARTITA <span>IN CORSO</span>':cupInProgress?'GARA <span>DI COPPA</span>':'LA PROSSIMA <span>SFIDA</span>';
-      const selected=cup||(live?candidate:awaitingResult?previous:matches.find(game=>game.start>now&&!completed(game.match.score)));
+      const selected=cup||(live?candidate:awaitingResult?awaitingGame:matches.find(game=>game.start>now&&!completed(game.match.score)));
       const next=selected?.match;
       paintVenue(next);
       const showCountdown=Boolean(next?.time&&!live&&(cup?!cupInProgress:!awaitingResult));
       countdown.style.display=showCountdown?'':'none';
-      kicker.textContent=cup?'⚽ PRIMA SQUADRA · COPPA CAMPANIA PROMOZIONE · QUARTI DI FINALE (ANDATA)':'⚽ PRIMA SQUADRA · PROMOZIONE CAMPANIA · GIRONE B';
+      kicker.textContent=cup?'⚽ PRIMA SQUADRA · COPPA CAMPANIA PROMOZIONE · QUARTI DI FINALE ('+nextLeg(cup.match)+')':'⚽ PRIMA SQUADRA · PROMOZIONE CAMPANIA · GIRONE B';
       if(!next){
         versus.replaceChildren();
         dateLine.textContent='PROSSIMA GARA DA CONFERMARE';
@@ -582,7 +596,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       center.classList.toggle('united-live-score',Boolean(live));
       if(live)paintLiveClock();
       else dateLine.textContent=dateLine.dataset.scheduledLabel;
-      note.textContent=cup?(cupInProgress?'In attesa della conferma del risultato finale.':'Andata dei quarti di finale di Coppa.'):live?'Dati da Tuttocampo · ~ indica un minuto stimato.':awaitingResult?'In attesa del risultato finale.':next.time?'Gara in programma secondo il calendario disponibile. Orario soggetto a variazioni.':'Orario non ancora confermato.';
+      note.textContent=cup?(cupInProgress?'In attesa della conferma del risultato finale.':(cup.match.leg==='RITORNO'?'Ritorno dei quarti · Andata '+cup.match.firstLegScore+(cup.match.timeProvisional?' · Orario indicato in calendario, soggetto a variazioni.':'.'):'Andata dei quarti di finale di Coppa.')):live?'Dati da Tuttocampo · ~ indica un minuto stimato.':awaitingResult?'In attesa del risultato finale.':next.time?'Gara in programma secondo il calendario disponibile. Orario soggetto a variazioni.':'Orario non ancora confermato.';
       target=showCountdown?selected.start:null;
     }catch(err){
       console.warn('Prossima gara:',err);

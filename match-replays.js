@@ -19,17 +19,19 @@ const renderMatchReplays = (() => {
     return link;
   }
 
+  const displayTeamName=name=>/\bSTADERA\b/i.test(String(name??''))?'F.C. Stadera':name;
+
   function matchTitle(match) {
-    return match.homeTeam + ' – ' + match.awayTeam + ' ' + match.score.replace(/\s*[-–:]\s*/g, '–');
+    return displayTeamName(match.homeTeam) + ' – ' + displayTeamName(match.awayTeam) + ' ' + match.score.replace(/\s*[-–:]\s*/g, '–');
   }
 
   function matchCard(match) {
     const card = element('article', 'match-replay-card');
     const result = element('div', 'match-replay-result');
     result.append(
-      element('span', 'match-replay-team', match.homeTeam),
+      element('span', 'match-replay-team', displayTeamName(match.homeTeam)),
       element('strong', 'match-replay-score', match.score),
-      element('span', 'match-replay-team', match.awayTeam)
+      element('span', 'match-replay-team', displayTeamName(match.awayTeam))
     );
     card.append(element('p', 'match-replay-date', match.dateLabel || match.date), result);
 

@@ -97,7 +97,7 @@
 <meta name="twitter:title" content="Volla United Academy | Scuola Calcio e Settore Giovanile a Volla">
 <meta name="twitter:description" content="Volla United Academy: sito ufficiale della società calcistica di Volla (Napoli). Scopri scuola calcio, settore giovanile, prima squadra, risultati e contatti.">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Volla United Academy | Scuola Calcio e Settore Giovanile a Volla","description":"Volla United Academy: sito ufficiale della società calcistica di Volla (Napoli). Scopri scuola calcio, settore giovanile, prima squadra, risultati e contatti.","url":"https://www.vollaunitedacademy.com/","inLanguage":"it-IT","isPartOf":{"@type":"WebSite","name":"Volla United Academy","url":"https://www.vollaunitedacademy.com/"}}</script><style>.united-versus>.united-live-score{font-size:clamp(24px,6vw,56px);white-space:nowrap;font-variant-numeric:tabular-nums;flex:none;color:#fff} .united-live-scorers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:500px;margin:0 auto 18px;color:#f2dce2;font-size:13px}.united-live-scorers ul{list-style:none;margin:0;padding:0 12px}.united-live-scorers ul+ul{border-left:1px solid #ffffff35}.united-live-scorers li+li{margin-top:4px}</style><link rel="stylesheet" href="/match-replays.css?v=20261122-3">
-<script src="/match-replays.js?v=20261122-3"></script>
+<script src="/match-replays.js?v=20261220-stadera"></script>
 <style id="home-results-style">
 .vu-results-strip{background:#111114;color:#fff;border-bottom:1px solid #3b3b3e;padding:16px 15px 18px;text-align:center}
 .vu-results-label{font-size:10px;letter-spacing:2px;font-weight:900}
@@ -241,11 +241,14 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
   const volla=name=>/VOLLA\s*UNITED/i.test(String(name||''));
   const completed=score=>/^\s*\d+\s*[-–:]\s*\d+\s*$/.test(String(score||''));
   const isImbriani=name=>/\bIMBRIANI\s+TEAM\b/i.test(String(name||''));
+  const isStadera=name=>/\bSTADERA\b/i.test(String(name??''));
+  const publicTeamName=name=>isStadera(name)?'F.C. Stadera':isImbriani(name)?'IMBRIANI TEAM':name;
   const localLogo=name=>{
     if(volla(name))return '/assets/logo.webp';
     if(/\bMARCHESA\b/i.test(name))return '/assets/ac-marchesa-logo.png';
     if(['BOCAACADEMY','BAPORTICI'].includes(teamKey(String(name||''))))return '/assets/ba-portici-2021.webp';
     if(isImbriani(name))return '/assets/imbriani-team.svg';
+    if(isStadera(name))return '/assets/fc-stadera.webp';
     if(/CAPRESE|GERMANO\s+BLADIER/i.test(name))return '/assets/caprese-logo.svg';
     if(/MASSA\s*LUBRENSE/i.test(name))return '/assets/massa-lubrense-transparent.png?v=20261115-4';
     return '';
@@ -255,7 +258,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     const badge=document.createElement('div');
     badge.className='united-opponent-badge';
     badge.textContent='⚽';
-    const displayName=isImbriani(name)?'IMBRIANI TEAM':name;
+    const displayName=publicTeamName(name);
     const local=localLogo(name||'');
     if(local||remote){
       const img=document.createElement('img');
@@ -288,11 +291,11 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
       resultsStage.textContent='Nessun risultato confermato disponibile.';
       return;
     }
-    resultsStage.innerHTML='<div class="vu-results-game"><div class="vu-results-team">'+clean(game.homeTeam)+'</div><div><div class="vu-results-score">'+clean(game.score)+'</div><div class="vu-results-meta">'+clean(game.dateLabel||game.date)+'</div></div><div class="vu-results-team">'+clean(game.awayTeam)+'</div></div>';
+    resultsStage.innerHTML='<div class="vu-results-game"><div class="vu-results-team">'+clean(publicTeamName(game.homeTeam))+'</div><div><div class="vu-results-score">'+clean(game.score)+'</div><div class="vu-results-meta">'+clean(game.dateLabel||game.date)+'</div></div><div class="vu-results-team">'+clean(publicTeamName(game.awayTeam))+'</div></div>';
   };
   const tcOrigin='https://www.tuttocampo.it';
   const tcWidgetId='94e9e03a-43ad-4573-ab6d-0829547ca206';
-  const teamKey=name=>name.normalize('NFD').toUpperCase()
+  const teamKey=name=>isStadera(name)?'FCSTADERA':name.normalize('NFD').toUpperCase()
     .replace(/^\s*(?:A\.?\s*S\.?\s*D\.?|S\.?\s*S\.?\s*D\.?|A\.?\s*C\.?)\s+/,'')
     .replace(/[^A-Z0-9]/g,'').replace(/20\d{2}$/,'');
   const sameTeam=(left,right)=>{
@@ -440,7 +443,7 @@ const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks
     scorersPanel.hidden=!columns.some(names=>names.length);
     const lists=columns.map((names,index)=>{
       const list=document.createElement('ul');
-      list.setAttribute('aria-label',index===0?live.match.homeTeam:live.match.awayTeam);
+      list.setAttribute('aria-label',publicTeamName(index===0?live.match.homeTeam:live.match.awayTeam));
       for(const name of names){
         const item=document.createElement('li');
         item.textContent=name;

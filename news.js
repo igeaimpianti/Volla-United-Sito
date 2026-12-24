@@ -1,6 +1,7 @@
+import {setArticleHref} from './news-schedule.js?v=1';
 import {createNewsCarousel} from './news-carousel.js?v=2';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b");
+const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const root=document.getElementById('news');
 const fmt=d=>new Date(d).toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
 const params=new URLSearchParams(location.search);
@@ -156,7 +157,7 @@ else if(query){
  for(const item of (selectedCategory?data.filter(x=>(x.category||'News').toLocaleLowerCase('it')===selectedCategory.toLocaleLowerCase('it')):data)){
   const card=document.createElement('a');
   card.className='vu-home-news-card';
-  card.href='/notizie/'+encodeURIComponent(item.slug||item.id)+'.html';
+  setArticleHref(card,item);
   if(item.cover_url){
    const img=document.createElement('img');
    img.src=item.cover_url;img.alt='Fotografia: '+item.title;img.loading='lazy';

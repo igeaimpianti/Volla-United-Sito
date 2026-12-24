@@ -1,5 +1,6 @@
+import {setArticleHref} from './news-schedule.js?v=1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b");
+const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const root=document.getElementById('vu-home-news-grid');
 const featuredCovers=new Map([
  ['volla-united-cuore-e-carattere-battuto-il-b-a-portici-2021-per-3-','/assets/volla-portici-2026-12-13-wide.webp']
@@ -10,7 +11,7 @@ if(root){
  if(error){const p=document.createElement('p');p.textContent='Le notizie non sono disponibili in questo momento.';root.append(p);console.warn('News Volla United',error)}
  else if(!data?.length){const p=document.createElement('p');p.textContent='Le nuove notizie della società saranno pubblicate qui.';root.append(p)}
  else for(const item of data){
-  const card=document.createElement('a');card.className='vu-home-news-card';card.href='/notizie/'+encodeURIComponent(item.slug||item.id)+'.html';
+  const card=document.createElement('a');card.className='vu-home-news-card';setArticleHref(card,item);
   const makePlaceholder=()=>{const image=document.createElement('div');image.className='vu-home-news-placeholder';image.textContent='VOLLA UNITED';return image};
   if(item.cover_url){
    const media=document.createElement('div');media.className='vu-home-news-media';

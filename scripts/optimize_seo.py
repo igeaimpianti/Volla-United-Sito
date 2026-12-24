@@ -71,7 +71,8 @@ def update_gallery_navigation(raw):
         nav = re.sub(r'<a\b[^>]*href="(?:https://shop\.vollaunitedacademy\.com/?|/shop\.html)"[^>]*>[\s\S]*?</a>', '', nav, flags=re.I)
         return nav
     result = re.sub(r'<nav\b[^>]*\bclass="[^"]*\bnavlinks\b[^"]*"[^>]*>[\s\S]*?</nav>', update_nav, raw, flags=re.I)
-    return re.sub(r'(src="/youth-navigation\.js)(?:\?v=[^"]*)?"', r'\1?v=20261224-gallery"', result)
+    result = re.sub(r'(src="/youth-navigation\.js)(?:\?v=[^"]*)?"', r'\1?v=20261224-gallery"', result)
+    return re.sub(r'(src="/common-header\.js)(?:\?v=[^"]*)?"', r'\1?v=20261224-gallery"', result)
 
 def main():
     changes = []

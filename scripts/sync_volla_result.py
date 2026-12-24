@@ -122,4 +122,13 @@ def sync(path, today=None, fetch=read):
 
 
 if __name__ == "__main__":
-    sync(Path("site-data.json"))
+    try:
+        sync(Path("site-data.json"))
+    except (OSError, ValueError) as exc:
+        print(f"::warning::Prima squadra invariata: {exc}")
+    # Keep a widget outage independent of the first team update.
+    try:
+        from youth_calendar import refresh
+        refresh(Path("site-data.json"))
+    except Exception as error:
+        print(f"::warning::Calendario giovanile invariato: {error}")

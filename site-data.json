@@ -2683,5 +2683,497 @@
         "source": "Comunicato Ufficiale LND Campania n. 47 del 05/11/2026"
       }
     ]
-  }
+  },
+  "youthCalendar": [
+    {
+      "team": "JUNIORES",
+      "day": "2026-12-28",
+      "time": "14:30",
+      "side": "away",
+      "opponent": "Angeli Scugnizzi",
+      "round": 12,
+      "kind": "Campionato · 12ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-01-03",
+      "time": null,
+      "side": "home",
+      "opponent": "Quarto 2012",
+      "round": 14,
+      "kind": "Campionato · 14ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-01-04",
+      "time": null,
+      "side": "home",
+      "opponent": "B.A. Portici 2021",
+      "round": 13,
+      "kind": "Campionato · 13ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-01-10",
+      "time": null,
+      "side": "away",
+      "opponent": "Forio United",
+      "round": 10,
+      "kind": "Campionato · 10ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-01-10",
+      "time": null,
+      "side": "away",
+      "opponent": "Polisportiva MA.DE.MAR.",
+      "round": 15,
+      "kind": "Campionato · 15ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-01-10",
+      "time": null,
+      "side": "home",
+      "opponent": "Cercola Calcio Fox",
+      "round": 10,
+      "kind": "Campionato · 10ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-01-10",
+      "time": null,
+      "side": "home",
+      "opponent": "San Giovanni Bruno Founder",
+      "round": 13,
+      "kind": "Campionato · 13ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-01-17",
+      "time": null,
+      "side": "home",
+      "opponent": "Sporting Arzano",
+      "round": 11,
+      "kind": "Campionato · 11ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-01-17",
+      "time": null,
+      "side": "home",
+      "opponent": "Old Football Academy",
+      "round": 16,
+      "kind": "Campionato · 16ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-01-17",
+      "time": null,
+      "side": "away",
+      "opponent": "Parco Città",
+      "round": 11,
+      "kind": "Campionato · 11ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-01-17",
+      "time": null,
+      "side": "away",
+      "opponent": "Stabia Academy",
+      "round": 14,
+      "kind": "Campionato · 14ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-01-18",
+      "time": null,
+      "side": "away",
+      "opponent": "Real Casoria Calcio",
+      "round": 15,
+      "kind": "Campionato · 15ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-01-24",
+      "time": null,
+      "side": "away",
+      "opponent": "Football Academy",
+      "round": 12,
+      "kind": "Campionato · 12ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-01-24",
+      "time": null,
+      "side": "away",
+      "opponent": "New Sporting Center",
+      "round": 17,
+      "kind": "Campionato · 17ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-01-24",
+      "time": null,
+      "side": "away",
+      "opponent": "Stadera",
+      "round": 12,
+      "kind": "Campionato · 12ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-01-24",
+      "time": null,
+      "side": "home",
+      "opponent": "Trotta Olimpia 2019",
+      "round": 15,
+      "kind": "Campionato · 15ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-01-25",
+      "time": null,
+      "side": "home",
+      "opponent": "Pompei Soccer",
+      "round": 16,
+      "kind": "Campionato · 16ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-01-31",
+      "time": null,
+      "side": "home",
+      "opponent": "S.C. Leoni",
+      "round": 13,
+      "kind": "Campionato · 13ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-01-31",
+      "time": null,
+      "side": "home",
+      "opponent": "Vomero Football Academy",
+      "round": 18,
+      "kind": "Campionato · 18ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-01-31",
+      "time": null,
+      "side": "home",
+      "opponent": "MEP Calcio",
+      "round": 13,
+      "kind": "Campionato · 13ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-01-31",
+      "time": null,
+      "side": "away",
+      "opponent": "Academy Pompei",
+      "round": 16,
+      "kind": "Campionato · 16ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-02-01",
+      "time": null,
+      "side": "away",
+      "opponent": "San Giorgio Calcio",
+      "round": 17,
+      "kind": "Campionato · 17ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-02-07",
+      "time": null,
+      "side": "away",
+      "opponent": "Savino Soccer",
+      "round": 19,
+      "kind": "Campionato · 19ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-02-08",
+      "time": null,
+      "side": "home",
+      "opponent": "San Valentino 1975",
+      "round": 18,
+      "kind": "Campionato · 18ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-02-14",
+      "time": null,
+      "side": "home",
+      "opponent": "Academy Vindice",
+      "round": 20,
+      "kind": "Campionato · 20ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-02-14",
+      "time": null,
+      "side": "away",
+      "opponent": "Ischia Fidelitatis AET",
+      "round": 14,
+      "kind": "Campionato · 14ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-02-14",
+      "time": null,
+      "side": "home",
+      "opponent": "Campanile",
+      "round": 17,
+      "kind": "Campionato · 17ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-02-15",
+      "time": null,
+      "side": "away",
+      "opponent": "Ercolanese",
+      "round": 19,
+      "kind": "Campionato · 19ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-02-21",
+      "time": null,
+      "side": "home",
+      "opponent": "Academy Felice Piccolo",
+      "round": 15,
+      "kind": "Campionato · 15ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-02-21",
+      "time": null,
+      "side": "away",
+      "opponent": "Centro Sportivo Azzurro",
+      "round": 21,
+      "kind": "Campionato · 21ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-02-21",
+      "time": null,
+      "side": "home",
+      "opponent": "Savino Soccer",
+      "round": 15,
+      "kind": "Campionato · 15ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-02-21",
+      "time": null,
+      "side": "away",
+      "opponent": "Di Roberto",
+      "round": 18,
+      "kind": "Campionato · 18ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-02-22",
+      "time": null,
+      "side": "home",
+      "opponent": "S.C. Victoria Marra",
+      "round": 20,
+      "kind": "Campionato · 20ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-02-28",
+      "time": null,
+      "side": "away",
+      "opponent": "Cisterna Football",
+      "round": 16,
+      "kind": "Campionato · 16ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-02-28",
+      "time": null,
+      "side": "home",
+      "opponent": "D'Angelo Soccer School",
+      "round": 22,
+      "kind": "Campionato · 22ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-02-28",
+      "time": null,
+      "side": "away",
+      "opponent": "Academy Rinascita Boscotrecase",
+      "round": 16,
+      "kind": "Campionato · 16ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-02-28",
+      "time": null,
+      "side": "home",
+      "opponent": "Ariano",
+      "round": 19,
+      "kind": "Campionato · 19ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-03-01",
+      "time": null,
+      "side": "away",
+      "opponent": "Real San Sebastiano",
+      "round": 21,
+      "kind": "Campionato · 21ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-03-07",
+      "time": null,
+      "side": "home",
+      "opponent": "SC Marigliano",
+      "round": 17,
+      "kind": "Campionato · 17ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-03-07",
+      "time": null,
+      "side": "away",
+      "opponent": "Elite Academy Lodi",
+      "round": 23,
+      "kind": "Campionato · 23ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-03-07",
+      "time": null,
+      "side": "home",
+      "opponent": "Portici 1906",
+      "round": 17,
+      "kind": "Campionato · 17ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-03-07",
+      "time": null,
+      "side": "home",
+      "opponent": "Massimo Perna",
+      "round": 20,
+      "kind": "Campionato · 20ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "JUNIORES",
+      "day": "2027-03-08",
+      "time": null,
+      "side": "home",
+      "opponent": "Marchesa 2018",
+      "round": 22,
+      "kind": "Campionato · 22ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 PROVINCIALI",
+      "day": "2027-03-14",
+      "time": null,
+      "side": "away",
+      "opponent": "Quinque De Roca",
+      "round": 18,
+      "kind": "Campionato · 18ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 PROVINCIALI",
+      "day": "2027-03-14",
+      "time": null,
+      "side": "away",
+      "opponent": "San Sebastiano",
+      "round": 18,
+      "kind": "Campionato · 18ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-03-14",
+      "time": null,
+      "side": "away",
+      "opponent": "Gioventù Partenope",
+      "round": 21,
+      "kind": "Campionato · 21ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-04-04",
+      "time": null,
+      "side": "home",
+      "opponent": "Giffoni Salvatore Anselmo",
+      "round": 25,
+      "kind": "Campionato · 25ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2012 REGIONALI",
+      "day": "2027-04-04",
+      "time": null,
+      "side": "home",
+      "opponent": "Mondragone City",
+      "round": 22,
+      "kind": "Campionato · 22ª giornata",
+      "source": "tuttocampo"
+    },
+    {
+      "team": "2010 REGIONALI",
+      "day": "2027-04-11",
+      "time": null,
+      "side": "away",
+      "opponent": "Giove Academy",
+      "round": 26,
+      "kind": "Campionato · 26ª giornata",
+      "source": "tuttocampo"
+    }
+  ]
 }

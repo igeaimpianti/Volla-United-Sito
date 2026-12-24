@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 concurrency:
   group: volla-results
 jobs:
@@ -13,7 +14,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/sync_volla_result.py
-      - name: Salva il risultato aggiornato
+      - name: Salva risultati e calendario
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet -- site-data.json && exit 0
           git config user.name 'github-actions[bot]'
@@ -21,3 +24,4 @@ jobs:
           git add site-data.json
           git commit -m 'Aggiorna ultimo risultato Volla United'
           git push
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"

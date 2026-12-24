@@ -27,7 +27,7 @@ function row(g,k,link){
  const state=live?'Live':g.finished?'Finale':g.waiting?'In attesa':'';
  const details=[
   g.time?'Inizio '+esc(g.time):'Orario non indicato',g.side?(away?'Trasferta':'Casa'):'',
-  g.source==='calendar'?'Calendario di campionato':g.source==='app'?'Volla United Academy':g.kind==='Coppa'?'Coppa':'Prima squadra'
+  g.source==='tuttocampo'?'Tuttocampo':g.source==='calendar'?'Calendario di campionato':g.source==='app'?'Volla United Academy':g.kind==='Coppa'?'Coppa':'Prima squadra'
  ].filter(Boolean).join(' · ');
  const extra=live?'<ol>'+live.events.map(e=>'<li><b>'+esc(e.period)+'° T · '+minutes(live,e)+'</b> '+(e.kind==='start'?'Inizio tempo':e.kind==='end'?'Fine tempo':'Gol '+esc(e.kind==='goal'?'Volla United':opp))+'</li>').join('')+'</ol>':'';
  const stats=g.periods?.length?'<div class="mcPeriods">'+g.periods.map((v,i)=>'<div>'+ (i+1)+'° tempo<b>'+pair(v)+'</b></div>').join('')+'<div>Gol totali<b>'+pair(g.goals)+'</b></div></div><p>Il risultato FIGC assegna un punto per ogni tempo vinto e un punto a entrambe le squadre per ogni tempo pareggiato.</p>':'';

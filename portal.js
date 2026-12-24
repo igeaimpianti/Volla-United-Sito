@@ -148,7 +148,7 @@ function editorial(){
  const photos=by('Foto').filter(f=>safe(f.url));
  if(group){
   const articles=stories.filter(s=>slug(s.category)===group||new RegExp('(^|[^0-9])'+group.replaceAll('-','[ /-]')+'([^0-9]|$)','i').test(s.title)).map(s=>({title:s.title,body:s.excerpt,url:location.origin+'/news.html?articolo='+encodeURIComponent(s.slug)}));
-  $('#vpExtras').innerHTML=block('Dal gruppo',by('News').concat(articles))+block('Staff tecnico',by('Staff'))+block('Video',by('Video'))+(photos.length?'<div id="vpAlbum"></div>':'')+wrap('<a href="/media.html">Tutti gli album</a>　<a href="/replay-partite.html">Volla United TV</a>');
+  $('#vpExtras').innerHTML=block('Dal gruppo',by('News').concat(articles))+block('Staff tecnico',by('Staff'))+block('Video',by('Video'))+(photos.length?'<div id="vpAlbum"></div>':'')+wrap('<a href="/galleria.html">Tutti gli album</a>　<a href="/replay-partite.html">Volla United TV</a>');
   if(photos.length)gallery($('#vpAlbum'),photos);
  }
  if(media){

@@ -1,3 +1,4 @@
+import {mergeFixtures,categoryKey} from './match-merge.js?v=1';
 const $=s=>document.querySelector(s), api='https://ceitsxrbpabphfplahve.supabase.co/rest/v1/',headers={apikey:'sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b','Content-Type':'application/json'};
 const html=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const safe=x=>/^https:\/\//i.test(x||'')?html(x):'';
@@ -38,7 +39,7 @@ function tick(){document.querySelectorAll('.vp time').forEach(t=>{const start=+t
 function fixtures(rows){
  league=rows.filter(m=>/VOLLA\s*UNITED/i.test(m.homeTeam+' '+m.awayTeam)&&m.date).map(m=>{
  const away=/VOLLA\s*UNITED/i.test(m.awayTeam),s=m.score?.match(/^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/);
- return {team:'PRIMA SQUADRA',finished:!!s,kind:m.leg?'Coppa':'Promozione',side:away?'away':'home',day:m.date,time:m.time,opponent:(away?m.homeTeam:m.awayTeam).replace(/^.*\bSTADERA\b.*$/i,'F.C. Stadera'),score:s?(away?[s[2],s[1]]:s.slice(1)):null,url:m.youtubeId?'https://www.youtube.com/watch?v='+m.youtubeId:''}
+ return {team:'PRIMA SQUADRA',finished:!!s,kind:m.leg?'Coppa':'Promozione',side:away?'away':'home',source:'first-team',day:m.date.slice(0,10),time:m.time,round:m.round,leg:m.leg,season:'2026/27',opponent:(away?m.homeTeam:m.awayTeam).replace(/^.*\bSTADERA\b.*$/i,'F.C. Stadera'),score:s?(away?[s[2],s[1]]:s.slice(1)):null,url:m.youtubeId?'https://www.youtube.com/watch?v='+m.youtubeId:''}
  });draw();
 }
 function calendar(el){
@@ -47,20 +48,7 @@ function calendar(el){
  el.querySelector('button').onclick=()=>{el.querySelectorAll('select').forEach(x=>x.selectedIndex=0);el.querySelector('input').value='';draw()};
 }
 let renderCentre,started=false,youth=[];
-const clubKey=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase()
- .replace(/\b(?:U1[4-9]|UNDER ?1[4-9]|A\.?S\.?D|S\.?S\.?D|S\.?R\.?L|F\.?C)\b/g,'').replace(/[^A-Z0-9]/g,'');
-function sameFixture(a,b){
- if(slug(a.team)!==slug(b.team)||/AMICHEVOLE|TORNEO|COPPA/i.test(a.kind||''))return false;
- const diff=Math.abs(Date.parse(a.day)-Date.parse(b.day))/86400000;
- if(diff>3)return false;
- const x=clubKey(a.opponent),y=clubKey(b.opponent);
- const same=x&&y&&(x===y||(Math.min(x.length,y.length)>=6&&(x.includes(y)||y.includes(x))));
- return same||(!diff&&/^CAMPIONATO/i.test(a.kind||''));
-}
-function combined(){
- const upcoming=youth.filter(f=>f.day>=today&&!games.some(g=>sameFixture(g,f)));
- return [...games,...upcoming,...league.filter(l=>!games.some(g=>g.day===l.day&&slug(g.team)==='prima-squadra'))];
-}
+function combined(){return mergeFixtures(games,[...youth,...league]);}
 function draw(){
  today=roman(new Date());
  if(full){
@@ -97,7 +85,7 @@ if(group){
  if(existing.map(slug).includes(group))rpc('public_team_group_photo',{p_slug:group}).then(src=>{if(/^data:image\/webp;base64,[a-z0-9+/]+=*$/i.test(src||'')){const pic=new Image();pic.src=src;pic.alt='Squadra '+group;pic.className='vpGroup';$('.vu-team-hero')?.after(pic)}}).catch(()=>{});
 }
 if(full||group){
- if(full)import('./centre.js?v=2').then(m=>{renderCentre=m.centre(full,link);draw()}).catch(()=>{full.textContent='Centro Partite non disponibile. Ricarica la pagina.'});
+ if(full)import('./centre.js?v=3').then(m=>{renderCentre=m.centre(full,link,teams);draw()}).catch(()=>{full.textContent='Centro Partite non disponibile. Ricarica la pagina.'});
  else {calendar($('#vpCalendar'));draw();setInterval(tick,1000)}
  window.addEventListener('vuCalendar',e=>fixtures(e.detail));
 }
@@ -107,7 +95,7 @@ async function loadSchedules(){
   youth=Array.isArray(d.youthCalendar)?d.youthCalendar:[];
   if(home){draw();return}
   const rows=d.firstTeam.fullCalendar.slice();
-  if(cup?.status==='scheduled'&&cup.date>=today&&!rows.some(m=>m.date===cup.date&&/VOLLA UNITED/i.test(m.homeTeam+' '+m.awayTeam)))rows.push({...cup,time:cup.timeProvisional?cup.time+' (da confermare)':cup.time});
+  if(cup?.status==='scheduled'&&cup.date>=today&&!rows.some(m=>m.leg&&String(m.date).slice(0,10)===cup.date&&[m.homeTeam,m.awayTeam].some(t=>/CAPRESE/i.test(t||''))&&/VOLLA UNITED/i.test(m.homeTeam+' '+m.awayTeam)))rows.push({...cup,time:cup.timeProvisional?cup.time+' (da confermare)':cup.time});
   fixtures(rows);
  }catch{if(full&&!league.length&&!document.querySelector('#scheduleError')){
    const p=document.createElement('p');p.id='scheduleError';p.textContent='Calendari di campionato temporaneamente non disponibili.';full.after(p);
@@ -173,7 +161,7 @@ async function refresh(){
  if(busy||!(home||group||full))return;
  busy=true;
  try{
-  const data=await rpc('web_scores');
+  const data=await rpc(full?'web_scores_v2':'web_scores');
   if(!Array.isArray(data))throw Error();
   games=data.map(g=>{
    if(['TORNEO FIGC','FIGC'].includes(g.kind)&&g.periods?.length){

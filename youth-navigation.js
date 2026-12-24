@@ -1,4 +1,4 @@
-(()=>{const nav=document.querySelector('nav.navlinks');if(!nav||nav.querySelector('.vu-nav-group'))return;const first=nav.querySelector('a[href="/prima-squadra.html"]');
+(()=>{const nav=document.querySelector('nav.navlinks');if(!nav)return;for(const a of [...nav.querySelectorAll('a')]){const href=a.getAttribute('href')||'';if(href==='/media.html'){a.href='/galleria.html';a.textContent='GALLERIA'}else if(/(^|\/)shop\.vollaunitedacademy\.com\/?$/i.test(href)||href==='/shop.html')a.remove();}if(nav.querySelector('.vu-nav-group'))return;const first=nav.querySelector('a[href="/prima-squadra.html"]');
 if(!nav.querySelector('a[href="/calendario.html"]')){
  const centre=document.createElement('a');
  centre.href='/calendario.html';

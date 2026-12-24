@@ -61,13 +61,28 @@ def set_meta(head, key, name, value, overwrite=False):
         return regexp.sub(lambda _: tag, head, count=1) if overwrite else head
     return add_tag(head, tag)
 
+
+def update_gallery_navigation(raw):
+    # Apply once to every shared public navbar, including generated article pages.
+    # Preserve the old Media page and Shop site; only remove their menu entries.
+    def update_nav(match):
+        nav = match.group(0)
+        nav = re.sub(r'<a\b[^>]*href="/media\.html"[^>]*>\s*MEDIA\s*</a>', '<a href="/galleria.html">GALLERIA</a>', nav, flags=re.I)
+        nav = re.sub(r'<a\b[^>]*href="(?:https://shop\.vollaunitedacademy\.com/?|/shop\.html)"[^>]*>[\s\S]*?</a>', '', nav, flags=re.I)
+        return nav
+    result = re.sub(r'<nav\b[^>]*\bclass="[^"]*\bnavlinks\b[^"]*"[^>]*>[\s\S]*?</nav>', update_nav, raw, flags=re.I)
+    return re.sub(r'(src="/youth-navigation\.js)(?:\?v=[^"]*)?"', r'\1?v=20261224-gallery"', result)
+
 def main():
     changes = []
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT)
         if path.name in EXCLUDE or any(x.startswith(".") or x in SKIP_DIRS for x in rel.parts[:-1]):
             continue
-        raw = path.read_text(encoding="utf-8", errors="replace")
+        original = path.read_text(encoding="utf-8", errors="replace")
+        raw = update_gallery_navigation(original)
+        if raw != original:
+            path.write_text(raw, encoding="utf-8")
         if "<!-- vu:managed-player-profile -->" in raw:
             continue  # The profile builder owns its canonical/robots directives.
         match = re.search(r'<head\b[^>]*>([\s\S]*?)</head\s*>', raw, re.I)

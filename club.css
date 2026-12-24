@@ -1,0 +1,28 @@
+.vpMatch{display:block}.vpMatch[hidden]{display:none}
+#homeGames .vp{padding:10px 0 24px}#homeGames .vpGrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:4px}#homeGames article{flex:0 0 min(94%,365px);scroll-snap-align:start}
+.clubPage{background:white;color:#101014}
+.clubPage main{min-height:60vh}.clubPage main h1,.clubs h1{font:900 clamp(40px,5.4vw,82px)/.99 'United Display',Impact,sans-serif;letter-spacing:-.02em;color:#ca0c2e;text-transform:uppercase;margin:0 0 24px}
+.clubs{width:min(92%,1330px);margin:auto;padding:40px 0 50px}
+#clubsTabs,.slideNav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#clubsTabs button,.slideNav button,#clubSearch{padding:11px 16px;border:1px solid #dadade;border-radius:22px;background:#fff;color:#16161a;font:700 14px Arial,sans-serif;cursor:pointer;min-height:42px}
+#clubsTabs button[aria-pressed=true],.slideNav button:not(:disabled):hover{color:white;background:#17171b;border-color:#17171b}
+#clubSearch{margin-left:auto;font-size:16px;cursor:text}
+#teams-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:20px auto}
+#teams-grid::-webkit-scrollbar{display:none}
+#teams-grid .team-card{position:relative;display:grid;place-items:center;isolation:isolate;width:auto;min-height:0;aspect-ratio:1/1;flex:0 0 calc((100% - 32px)/3);padding:0;overflow:hidden;border:0;border-radius:15px;scroll-snap-align:start;background:#13141a;color:white;text-decoration:none;transform:none}
+#teams-grid .team-card[hidden]{display:none}
+#teams-grid .team-card:before,#teams-grid .team-card:after{display:none}
+#teams-grid .team-card-art{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;background:linear-gradient(125deg,#150f18c9,#7a0023a8),url('/assets/stadium.webp') center/cover;z-index:-1}
+#teams-grid .team-card-art:after{content:'';position:absolute;inset:0;background:linear-gradient(#0003,#05050988 40%,#07070b75)}
+#teams-grid .team-card-art img{position:static;width:18%;height:auto;max-height:30%;margin-top:8%;object-fit:contain;filter:none;opacity:1;transform:none;z-index:1}
+#teams-grid .team-card-art img.team-group-cover{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;margin:0;z-index:0;transition:scale .35s}
+#teams-grid .team-card:hover .team-group-cover{scale:1.04}
+#teams-grid .name,#teams-grid .rosterButton{position:absolute;inset:auto;top:40%;text-align:center;line-height:1;letter-spacing:0;font:900 clamp(23px,2.4vw,37px)/1.05 'United Display',Impact,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px #0009}
+#teams-grid .rosterButton{top:55%;padding:4.5% 6%;background:#da0a2b;color:white;font-size:clamp(17px,1.8vw,25px);text-shadow:none}
+#teams-grid a:focus-visible{outline:4px solid #ee2345;outline-offset:-5px}
+.slideNav{justify-content:flex-end;gap:16px}.slideNav button{font-size:23px;padding:4px 11px;color:#ce092a}.slideNav button:disabled{opacity:.35}.slideNav output{font:bold 14px Arial}
+@media(max-width:980px){#teams-grid .team-card{flex-basis:calc((100% - 16px)/2)}}
+@media(max-width:670px){.clubs{width:90%;padding:24px 0 32px}.clubs h1{font-size:9.1vw;margin-bottom:16px}#teams-grid{margin-right:-5.55%;padding-right:5.55%;scroll-padding-right:5.55%}#teams-grid .team-card{flex-basis:94%}#clubsTabs{gap:5px}#clubsTabs button{padding:8px 10px;font-size:12px;min-height:38px}#clubSearch{width:100%;margin-top:4px;min-height:39px;padding:7px 14px}#teams-grid .name{font-size:6vw}#teams-grid .rosterButton{font-size:4.6vw}}
+#teams-grid .name,#teams-grid .rosterButton{left:50%;transform:translateX(-50%);margin:0;width:max-content;max-width:96%;white-space:nowrap}#teams-grid .team-card-art{overflow:hidden}
+.clubPage .vpFilter select{padding-inline:9px}
+.clubPage .menu{border-radius:11px}

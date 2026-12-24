@@ -5,9 +5,10 @@
  const grid=document.querySelector('#teams-grid');
  if(!grid)return;
  const seen=new WeakSet(), fetched=new Map();let queue=[],running=0;
- const allow=/^(?:20\d\d(?:-(?:regionali|provinciali|rossa|nera|22))?|juniores)$/;
+ const allow=/^(?:20\d\d(?:-(?:regionali|provinciali|rossa|nera|22))?|juniores|prima-squadra)$/;
  const safe=/^data:image\/webp;base64,[a-z0-9+/]+=*$/i;
  function slug(card){
+  if(card.dataset.slug)return card.dataset.slug;
   const href=card.getAttribute('href')||'';
   const byHref=href.match(/^\/categorie\/([^/]+)\.html$/)?.[1];
   const val=(byHref||[card.dataset.year,card.dataset.group].filter(Boolean).join('-')).toLowerCase().replace('/','-');
@@ -56,7 +57,7 @@
   for(const entry of entries)if(entry.isIntersecting){io.unobserve(entry.target);enqueue(entry.target);}
  },{rootMargin:'150px'}):null;
  function scan(){
-  for(const card of grid.querySelectorAll('.team-card'))if(!seen.has(card)){seen.add(card);decorate(card);if(io)io.observe(card);else enqueue(card);}
+  for(const card of grid.querySelectorAll('.team-card'))if(!seen.has(card)){seen.add(card);if(!card.dataset.slug)decorate(card);if(io)io.observe(card);else enqueue(card);}
  }
  new MutationObserver(scan).observe(grid,{childList:true});
  scan();

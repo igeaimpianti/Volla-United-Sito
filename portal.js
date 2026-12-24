@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s), api='https://ceitsxrbpabphfplahve.supabase
 const html=x=>String(x??'').replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const safe=x=>/^https:\/\//i.test(x||'')?html(x):'';
 const slug=x=>String(x||'').toLowerCase().replace(/[ /]/g,'-');
-const group=$('#vpTeam')?.dataset.group,home=$('#partite'),media=$('#vpPhotos'),tv=$('#vpTV'),trial=$('#prova');
+const group=$('#vpTeam')?.dataset.group,home=$('#homeGames'),full=$('#fullGames'),media=$('#vpPhotos'),tv=$('#vpTV'),trial=$('#prova');
 const roman=d=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome'}).format(d);
 const today=roman(new Date()),date=d=>d?.slice(0,10).split('-').reverse().join('/');
 const title=t=>'<h2>'+html(t)+'</h2>',wrap=t=>'<div class="vp">'+t+'</div>';
@@ -18,7 +18,7 @@ const existing=teams.filter(x=>!['2011 PROVINCIALI','JUNIORES','PRIMA SQUADRA'].
 const link=g=>existing.map(slug).includes(slug(g))?'/categorie/'+slug(g)+'.html':slug(g)==='juniores'?'/juniores.html':slug(g)==='prima-squadra'?'/prima-squadra.html':'/squadre.html';
 const coaches={'2017':'Ciro Igea e Alessandro Fiore','2018':'Antonio Cocchio','2019':'Antonio Leopoldo','2020':'Antonio Leopoldo','2016-nera':'Alessandro Fiore','2016-rossa':'Giuseppe Santaniello','2013-provinciali':'Alessandro Fiore'};
 if(trial){
- trial.innerHTML=wrap(title('Richiedi un allenamento di prova')+'<form><label>Anno di nascita<select required name="year"><option value="">Scegli l’annata</option>'+opts(Array.from({length:13},(_,i)=>2010+i))+'</select></label><div id="vpGuide"></div><label>Telefono del genitore<input required type="tel" autocomplete="tel" name="phone" maxlength="20"></label><label><input required type="checkbox"> Sono un adulto e chiedo alla Volla United Academy di ricontattarmi per la prova.</label><p>Solo la società riceverà il recapito e l’annata. Cancellazione automatica dopo 30 giorni. Per informazioni o cancellazione scrivi a ssdvollaunitedacademy@gmail.com.</p><button>Invia richiesta</button> <a href="https://wa.me/393347993365">Preferisci WhatsApp?</a><p role="status"></p></form>');
+ trial.innerHTML=wrap(('<h1>Richiedi una prova</h1><p>Scegli l’annata per conoscere il gruppo e lascia il tuo recapito. La società ti contatterà per concordare giorno e orario.</p>')+'<form><label>Anno di nascita<select required name="year"><option value="">Scegli l’annata</option>'+opts(Array.from({length:13},(_,i)=>2010+i))+'</select></label><div id="vpGuide"></div><label>Telefono del genitore<input required type="tel" autocomplete="tel" name="phone" maxlength="20"></label><label><input required type="checkbox"> Sono un adulto e chiedo alla Volla United Academy di ricontattarmi per la prova.</label><p>Solo la società riceverà il recapito e l’annata. Cancellazione automatica dopo 30 giorni. Per informazioni o cancellazione scrivi a ssdvollaunitedacademy@gmail.com.</p><button>Invia richiesta</button> <a href="https://wa.me/393347993365">Preferisci WhatsApp?</a><p role="status"></p></form>');
  const form=trial.querySelector('form'),status=form.querySelector('[role=status]'),send=form.querySelector('button');
  form.year.onchange=()=>{$('#vpGuide').innerHTML=form.year.value?existing.filter(t=>t.startsWith(form.year.value==='2022'?'2021':form.year.value)).map(t=>'<p><a href="'+link(t)+'">'+t+' ↗</a> '+html(coaches[slug(t)]||'')+'</p>').join(''):''};
  form.onsubmit=async e=>{e.preventDefault();const phone=form.phone.value.replace(/[\s()-]/g,'');if(!/^\+?\d{8,15}$/.test(phone)){status.textContent='Verifica il numero di telefono.';return}
@@ -41,29 +41,48 @@ function fixtures(rows){
  });draw();
 }
 function calendar(el){
- el.innerHTML=wrap(title(group?'Calendario e risultati':'Il weekend rossonero')+'<div class="vpFilter">'+(group?'':'<select aria-label="Categoria"><option value="">Tutte le categorie</option>'+opts(teams)+'</select>')+'<select aria-label="Periodo"><option value="next">Prossime gare</option><option value="week">Questo weekend</option><option value="past">Risultati</option><option value="">Tutte le date</option></select><select aria-label="Campo"><option value="">Casa e trasferta</option><option value="home">Casa</option><option value="away">Trasferta</option></select><input aria-label="Data gara" type="date"><button>Azzera filtri</button></div><div class="vpGrid" id="vpRows"></div><p id="vpMsg"></p>');
+ el.innerHTML=wrap((group?title('Calendario e risultati'):'<h1>Calendario e live</h1>')+'<div class="vpFilter">'+(group?'':'<select aria-label="Categoria"><option value="">Tutte le categorie</option>'+opts(teams)+'</select>')+'<select aria-label="Periodo"><option value="next">Prossime gare</option><option value="week">Questo weekend</option><option value="past">Risultati</option><option value="">Tutte le date</option></select><select aria-label="Campo"><option value="">Casa e trasferta</option><option value="home">Casa</option><option value="away">Trasferta</option></select><input aria-label="Data gara" type="date"><button>Azzera filtri</button></div><div class="vpGrid" id="vpRows"></div><p id="vpMsg"></p>');
  el.querySelector('.vpFilter').onchange=e=>{if(e.target.type==='date')el.querySelector('[aria-label=Periodo]').value='';draw()};
  el.querySelector('button').onclick=()=>{el.querySelectorAll('select').forEach(x=>x.selectedIndex=0);el.querySelector('input').value='';draw()};
 }
 function draw(){
+ if(home){
+  const one=new Map();
+  for(const g of games.filter(g=>g.live||(!g.score&&g.day>=today)).sort((a,b)=>Number(!!b.live)-Number(!!a.live)||(a.day+a.time).localeCompare(b.day+b.time))){
+   const id=slug(g.team);
+   if(!one.has(id)&&(id!=='prima-squadra'||g.live))one.set(id,g);
+  }
+  $('.vpMatch').hidden=one.has('prima-squadra');
+  const data=JSON.stringify([...one.values()]);
+  if(home.dataset.last!==data){
+   home.dataset.last=data;
+   home.innerHTML=one.size?wrap('<a href="/calendario.html">Tutte le partite →</a><div class="vpGrid">'+[...one.values()].map(card).join('')+'</div>'):'';
+  }
+  tick();return
+ }
  if(!$('#vpRows'))return;
  const choose=s=>$('.vpFilter [aria-label="'+s+'"]')?.value||'',team=group||slug(choose('Categoria')),period=choose('Periodo'),side=choose('Campo'),day=choose('Data gara');
  const sun=new Date(today+'T12:00Z');sun.setUTCDate(sun.getUTCDate()+(7-sun.getUTCDay())%7);const end=roman(sun);sun.setUTCDate(sun.getUTCDate()-2);
  const list=[...games,...league.filter(l=>!games.some(g=>g.day===l.day&&slug(g.team)==='prima-squadra'))].filter(g=>(!team||slug(g.team)===team)&&(!side||g.side===side)&&(!day||g.day===day)&&(period==='next'?g.day>=today&&!g.score:period==='week'?g.day>=roman(sun)&&g.day<=end:period==='past'?g.score:true)).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||''))*(period==='past'?-1:1));
+ if(full&&!period&&!day)list.sort((a,b)=>Number(b.day>=today)-Number(a.day>=today)||(a.day>=today?1:-1)*(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')));
  const show=(el,content)=>{if(!el||el._rendered===content)return;const open=[...el.querySelectorAll('details')].map(x=>x.open);el.innerHTML=content;el._rendered=content;el.querySelectorAll('details').forEach((x,i)=>x.open=!!open[i])};
- show($('#vpRows'),list.map(card).join(''));
+ show($('#vpRows'),list.filter(g=>!g.live||side||day||team||period).map(card).join(''));
  $('#vpMsg').textContent=offline?'Aggiornamento dall’app non disponibile.':list.length?'':'Nessuna gara pubblicata per questa selezione.';
- const live=games.filter(g=>g.live&&(!group||slug(g.team)===group));
+ const live=side||day||team||period?[]:games.filter(g=>g.live);
  show($('#vpLive'),live.length?wrap(title('Volla Live')+'<div class="vpGrid">'+live.map(card).join('')+'</div>'):'');tick();
 }
 if(group){
  $('#vpTeam').innerHTML='<div id="vpLive"></div><div id="vpCalendar"></div><div id="vpExtras"></div>';
  if(existing.map(slug).includes(group))rpc('public_team_group_photo',{p_slug:group}).then(src=>{if(/^data:image\/webp;base64,[a-z0-9+/]+=*$/i.test(src||'')){const pic=new Image();pic.src=src;pic.alt='Squadra '+group;pic.className='vpGroup';$('.vu-team-hero')?.after(pic)}}).catch(()=>{});
 }
-if(home||group){
- calendar(home||$('#vpCalendar'));draw();setInterval(tick,1000);
+if(full||group){
+ calendar(full||$('#vpCalendar'));if(full){const period=full.querySelector("[aria-label=Periodo]");period.prepend(period.querySelector("option[value='']"));period.value="";}draw();setInterval(tick,1000);
  window.addEventListener('vuCalendar',e=>fixtures(e.detail));
- fetch('/site-data.json').then(r=>r.json()).then(d=>fixtures(d.firstTeam.fullCalendar)).catch(()=>{});
+ Promise.all([fetch('/site-data.json').then(r=>r.json()),fetch('/first-team-cup.json').then(r=>r.json()).catch(()=>null)]).then(([d,cup])=>{
+  const rows=d.firstTeam.fullCalendar.slice();
+  if(cup?.status==='scheduled'&&cup.date>=today&&!rows.some(m=>m.date===cup.date&&/VOLLA UNITED/i.test(m.homeTeam+' '+m.awayTeam)))rows.push({...cup,time:cup.timeProvisional?cup.time+' (da confermare)':cup.time});
+  fixtures(rows);
+ }).catch(()=>{});
 }
 const relevant=f=>!group||slug(f.team)===group;
 const feature=f=>'<article>'+(safe(f.url)&&['Foto','Staff'].includes(f.kind)?'<img loading="lazy" src="'+safe(f.url)+'" alt="'+html(f.title)+'">':'')+'<small>'+html(f.team||f.kind)+'</small><h3>'+html(f.title)+'</h3><p>'+html(f.body)+'</p>'+(safe(f.url)&&!['Staff','Foto'].includes(f.kind)?'<a href="'+safe(f.url)+'" rel="noopener" target="_blank">'+(f.kind==='Video'?'Guarda il video':'Scopri di più')+' ↗</a>':'')+'</article>';
@@ -123,9 +142,10 @@ async function refresh(){
 async function boot(){
  await Promise.all([refresh(),media||group?request('news_articles?select=title,slug,category,excerpt,cover_url,image_urls,published_at,created_at&published=eq.true&published_at=lte.now&order=published_at.desc&limit=100').then(r=>stories=r).catch(()=>{}):null]);
  editorial();
- if(home||group){const poll=async()=>{if(!document.hidden)await refresh();setTimeout(poll,games.some(g=>g.live)?12000:45000)};setTimeout(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}
+ if(home||group||full){const poll=async()=>{if(!document.hidden)await refresh();setTimeout(poll,games.some(g=>g.live)?12000:45000)};setTimeout(poll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})}
 }
 if(!trial)boot();
+if(home)setInterval(tick,1000);
 if(home||trial||group)rpc('web_staff').then(rows=>{
  if(!Array.isArray(rows))return;
  for(const k of Object.keys(coaches))delete coaches[k];
@@ -135,3 +155,14 @@ if(home||trial||group)rpc('web_staff').then(rows=>{
  if(group&&$('#coaches'))$('#coaches').innerHTML=rows.filter(r=>r.teams.some(t=>slug(t)===group)).map(r=>'<div class="coach"><small>ALLENATORE</small><h3>'+html(r.coach)+'</h3></div>').join('')||'<p>Staff in aggiornamento</p>';
  if(trial)trial.querySelector('select').onchange();
 }).catch(()=>{});
+
+function openRoster(){
+ if(!group||location.hash!=='#rosa')return;
+ const tab=$('[data-match="rosa"],[data-tab="rosa"],[data-ju-tab="Rosa"]');
+ if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();
+ const target=tab?.parentElement||$('#rosa');
+ if($('#rosa'))$('#rosa').style.scrollMarginTop='155px';
+ if(target){target.style.scrollMarginTop='135px';target.scrollIntoView({block:'start',behavior:'instant'})}
+}
+window.addEventListener('hashchange',openRoster);
+openRoster();

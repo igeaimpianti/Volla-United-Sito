@@ -8,6 +8,14 @@ from generate_sitemap import BASE, HeadInfo
 ROOT = Path(__file__).resolve().parents[1]
 START, END = '<!-- teams:directory -->', '<!-- /teams:directory -->'
 
+def card(path, name, kind):
+    label = escape(name)
+    cta = "Guarda la squadra" if path.endswith("/2010-provinciali.html") else "Guarda tutta la rosa"
+    return (f'<a class="team-card" href="{path}#rosa" data-slug="{Path(path).stem}" data-team-type="{kind}" '
+            f'data-team-name="{label}" aria-label="{label} · {cta}">'
+            '<span class="team-card-art"><img src="/assets/logo.webp" alt=""></span>'
+            f'<span class="name">{label}</span><span class="rosterButton">{cta}　→</span></a>')
+
 def main():
     cards = []
     for path in sorted((ROOT / 'categorie').glob('*.html')):
@@ -28,12 +36,9 @@ def main():
         youth = int(year[:4]) <= 2013
         type_ = 'giovanili' if youth else 'base'
         desc = 'SETTORE GIOVANILE' if youth else 'SCUOLA CALCIO'
-        cards.append((label, f'<a class="team-card" href="{relative}" data-team-type="{type_}" '
-                     f'data-team-name="{escape(label)}" aria-label="Scopri il gruppo {escape(label)}">'
-                     f'<span class="year" aria-hidden="true">{escape(year)}</span>'
-                     '<img src="/assets/logo.webp" alt="" width="88" height="125" loading="lazy">'
-                     f'<span class="kicker">{desc}</span><span class="name">{title}</span>'
-                     '<span class="card-arrow" aria-hidden="true">→</span></a>'))
+        cards.append((label, card(relative, label, type_)))
+    cards.insert(0, ('Juniores',card('/juniores.html','JUNIORES','giovanili')))
+    cards.insert(1, ('Prima squadra',card('/prima-squadra.html','PRIMA SQUADRA','prima')))
     if not cards:
         raise ValueError('Nessuna categoria pubblica canonica trovata')
     target = ROOT / 'squadre.html'
@@ -43,9 +48,9 @@ def main():
     if not marker or not end:
         raise ValueError('Segnaposto squadre mancante')
     target.write_text(before + marker + '\n' +
-                      '\n'.join(card for _, card in sorted(cards)) + '\n' +
+                      '\n'.join(card for _, card in cards) + '\n' +
                       end + after, encoding='utf-8')
-    print(f'{len(cards)} categorie collegate nella pagina Squadre')
+    print(f'{len(cards)} squadre collegate nella pagina Squadre')
 
 if __name__ == '__main__':
     main()

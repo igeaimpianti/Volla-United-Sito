@@ -54,3 +54,30 @@ body.clubPage:has(#fullGames){background:#f0f1f4}
  .mcMeta{display:flex;justify-content:space-between;align-items:center;font-size:10px;gap:8px}.mcMeta strong{font-size:12px;flex-shrink:0}.mcMeta span{text-align:right}
  .mcState{font-size:11px}.mcLine{gap:6px;font-size:13px}.mcLine b{font-size:16px}
 }
+
+/* Category navigation: full sidebar desktop; compact expandable navigation mobile. */
+#fullGames{max-width:1220px;width:calc(100% - 48px)}
+.mcLayout{display:grid;grid-template-columns:244px minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.mcMain{min-width:0}.mcBar{border-radius:14px}.mcTop{border-radius:16px}
+.mcSidebar{border:1px solid #e1e3e9;border-radius:14px;background:white;overflow:hidden;padding:10px 0}
+.mcSidebar h3{margin:14px 14px 6px;font:800 10px/1.5 Arial;color:#717888;text-transform:uppercase;letter-spacing:.08em}
+.mcSidebar button{display:flex;align-items:center;gap:7px;min-height:44px;width:100%;border:0;background:white;color:#212532;text-align:left;padding:10px 14px;font:700 13px/1.25 Arial;cursor:pointer}
+.mcSidebar button span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mcSidebar button b{font-size:11px;background:#eef0f4;color:#596071;border-radius:8px;min-width:24px;padding:4px;text-align:center}
+.mcSidebar button[aria-pressed=true]{background:#fce8ed;color:#c80930;box-shadow:inset 4px 0 #c80930}
+.mcSidebar button[aria-pressed=true] b{background:#c80930;color:white}
+.mcSidebar button:hover{background:#f7f3f5}.mcLiveCount{color:#c80930;font:bold 10px Arial;font-style:normal}
+.mcSidebar .mcCategoryToggle{display:none}
+.mcBar nav{flex-wrap:wrap}.mcFilters input[type=search]{flex:2 1 190px}
+@media(min-width:741px){.mcSidebar{position:sticky;top:110px;max-height:calc(100vh - 124px);overflow:auto}}
+@media(max-width:740px){
+ #fullGames{width:100%;max-width:100%;margin:0 auto 32px}.mcTop{border-radius:0}.mcLayout{display:block;margin:10px 0}.mcSidebar{margin:0 10px 10px;padding:0;position:static}
+ .mcSidebar .mcCategoryToggle{display:grid;grid-template-columns:1fr auto;grid-template-areas:'label icon' 'name icon';gap:3px;padding:14px 16px}
+ .mcCategoryToggle span{grid-area:label;font-size:10px;color:#717888;text-transform:uppercase;letter-spacing:.07em}
+ .mcCategoryToggle strong{grid-area:name;font-size:14px;color:#c80930}.mcCategoryToggle i{grid-area:icon;font-size:22px;font-style:normal;align-self:center}
+ .mcCategoryToggle[aria-expanded=false]+nav{display:none}.mcCategoryToggle[aria-expanded=true]+nav{max-height:56vh;overflow:auto;border-top:1px solid #ececf0}
+ .mcBar{margin:0 10px}.mcBar nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}
+ .mcBar button{font-size:11px;min-height:44px;white-space:normal}.mcFilters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px}
+ .mcFilters select:first-child{grid-column:auto}.mcFilters input[type=search]{grid-column:span 3}
+}
+@media(max-width:380px){.mcBar nav{grid-template-columns:repeat(3,minmax(0,1fr))}}

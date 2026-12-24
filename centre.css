@@ -1,0 +1,56 @@
+body.clubPage:has(#fullGames){background:#f0f1f4}
+#fullGames{max-width:950px;margin:22px auto 58px;font-family:Arial,sans-serif;--accent:#c80930;color:#151721}
+.mcTop{background:linear-gradient(112deg,#101117 46%,#4c0c1a 78%,#ae0529);display:flex;align-items:center;justify-content:space-between;padding:25px 28px;border-radius:16px 16px 0 0}
+#fullGames .mcTop h1{color:white;font-size:clamp(38px,5vw,62px);margin:0 0 8px}
+.mcTop img{width:53px;height:68px;object-fit:contain}
+#mcSync{font-size:12px;color:#ddd;margin:0}
+.mcBar{background:white;border-radius:0 0 14px 14px;overflow:hidden}
+.mcBar nav,.mcFilters{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap}
+.mcBar nav{border-bottom:1px solid #e8e8ed}
+.mcBar button,.mcFilters :is(input,select){border:none;background:#eef0f4;color:#232636;min-width:0;min-height:40px;padding:10px 12px;border-radius:8px;font:bold 14px Arial;cursor:pointer}
+.mcBar button[aria-pressed=true]{background:#161822;color:white}
+.mcBar button[data-status=live]{color:var(--accent)}
+.mcBar button[data-status=live][aria-pressed=true]{background:var(--accent);color:white}
+.mcBar button span{font-size:11px;opacity:.85}
+.mcFilters :is(input,select){background:white;border:1px solid #d6dae1;font-weight:400;flex:1 1 125px}
+.mcFilters input[type=search]{flex:2 1 170px}
+#mcList h2{font:900 30px/1 'United Display',Impact,sans-serif;color:#131522;letter-spacing:0;margin:29px 0 12px;text-transform:uppercase}
+#mcList h3{margin:12px 0 0;background:#252734;border-radius:10px 10px 0 0;color:#fff;padding:11px 16px;font:bold 13px Arial;text-transform:capitalize;letter-spacing:0}
+.mcRow{background:white;border-bottom:1px solid #e5e6eb}
+.mcRow summary{display:grid;grid-template-columns:115px 1fr 1.65fr 18px;grid-template-areas:'state meta teams toggle';align-items:center;padding:15px;gap:15px;cursor:pointer;list-style:none}
+.mcRow summary::-webkit-details-marker{display:none}
+.mcRow summary:after{grid-area:toggle;content:'+';color:#687086;font-size:20px;text-align:center}
+.mcRow[open] summary:after{content:'−'}
+.mcRow[open] summary,.mcRow summary:hover{background:#fcf8f9}
+.mcMeta,.mcState,.mcTeams{display:grid;gap:6px;min-width:0;overflow-wrap:anywhere}
+.mcMeta{grid-area:meta;color:#686e7c;font-size:12px}
+.mcMeta strong{color:#1f2332;font-size:14px;text-transform:uppercase}
+.mcState{grid-area:state;font-size:12px;color:#626677;text-align:center;font-variant-numeric:tabular-nums}
+.mcState b{text-transform:uppercase;font-size:11px}
+.mcPlaying{box-shadow:inset 4px 0 var(--accent)}
+.mcPlaying .mcState,.mcPlaying .mcLine b{color:var(--accent);font-weight:bold}
+.mcPlaying .mcState b:before{content:'● ';font-size:10px}
+.mcTeams{grid-area:teams;font-size:14px}
+.mcLine{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:9px}
+.mcLine img,.mcLine i{display:grid;place-items:center;width:22px;height:23px;object-fit:contain;margin:0}
+.mcLine i{border-radius:50%;background:#e8ebf1;color:#464d63;font:bold 12px Arial}
+.mcLine b{font-size:18px}.mcClub{font-weight:bold}
+.mcDetail,.mcEmpty{padding:18px;background:white;font-size:14px}
+.mcDetail p{line-height:1.55;margin:0 0 12px;color:#525869}
+.mcDetail a{display:inline-block;font-weight:bold;color:var(--accent);margin-right:15px}
+.mcDetail ol{list-style:none;padding:0;line-height:2}.mcDetail li b{margin-right:12px}
+.mcPeriods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.mcPeriods div{background:#f3f4f7;padding:9px;text-align:center;font-size:12px;border-radius:6px}
+.mcPeriods b{display:block;font-size:16px;margin-top:5px}
+@media(max-width:740px){
+ #fullGames{margin:0 auto 32px}.mcTop{border-radius:0;padding:20px 15px}.mcTop img{width:42px;height:54px}
+ .mcBar nav{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 8px;gap:4px}
+ .mcBar button{padding:8px 3px;font-size:12px}.mcBar button span{display:block;margin-top:4px}
+ .mcFilters{padding:4px 10px 10px;display:grid;grid-template-columns:1fr 1fr 55px;gap:6px}
+ .mcFilters input,.mcFilters select{width:100%;font-size:16px!important;padding:7px!important}
+ .mcFilters select:first-child,.mcFilters input[type=search]{grid-column:span 3}
+ #mcList{padding:0 10px}#mcList h2{margin:18px 0 9px;font-size:26px}
+ .mcRow summary{grid-template-columns:65px 1fr 16px;grid-template-areas:'meta meta meta' 'state teams toggle';gap:9px;padding:12px 10px}
+ .mcMeta{display:flex;justify-content:space-between;align-items:center;font-size:10px;gap:8px}.mcMeta strong{font-size:12px;flex-shrink:0}.mcMeta span{text-align:right}
+ .mcState{font-size:11px}.mcLine{gap:6px;font-size:13px}.mcLine b{font-size:16px}
+}

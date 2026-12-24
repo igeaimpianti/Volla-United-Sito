@@ -40,7 +40,7 @@ if(root){
   const date=document.createElement('span');date.className='vu-home-news-date';date.textContent=new Date(item.published_at||item.created_at).toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
   const title=document.createElement('h3');title.textContent=item.title;
   const desc=document.createElement('p');desc.textContent=item.excerpt||item.content.slice(0,180);
-  const more=document.createElement('span');more.className='vu-home-news-more';more.textContent='LEGGI LA NEWS →';
+  const more=document.createElement('span');more.className='vu-home-news-more';more.textContent='LEGGI LA NEWS';
   const category=document.createElement('span');category.className='vu-home-news-date';category.textContent=item.category||'News';copy.append(category,date,title,desc,more);card.append(copy);root.append(card);
  }
 }if(root&&root.children.length>1){

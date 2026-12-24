@@ -14,7 +14,7 @@ def card(path, name, kind):
     return (f'<a class="team-card" href="{path}#rosa" data-slug="{Path(path).stem}" data-team-type="{kind}" '
             f'data-team-name="{label}" aria-label="{label} · {cta}">'
             '<span class="team-card-art"><img src="/assets/logo.webp" alt=""></span>'
-            f'<span class="name">{label}</span><span class="rosterButton">{cta}　→</span></a>')
+            f'<span class="name">{label}</span><span class="rosterButton">{cta}</span></a>')
 
 def main():
     cards = []

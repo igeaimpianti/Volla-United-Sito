@@ -162,9 +162,8 @@ else if(query){
   setArticleHref(card,item);
   if(item.cover_url){
    const media=document.createElement('div');media.className='vu-home-news-media';
-   const background=document.createElement('img');background.className='vu-home-news-blur';background.src=item.cover_url;background.alt='';background.setAttribute('aria-hidden','true');background.loading='lazy';
    const img=document.createElement('img');img.className='vu-home-news-thumb';img.src=item.cover_url;img.alt='Fotografia: '+item.title;img.loading='lazy';
-   media.append(background,img);card.append(media);
+   media.append(img);card.append(media);
   }else{
    const placeholder=document.createElement('div');placeholder.className='vu-home-news-placeholder';
    placeholder.textContent='VOLLA UNITED';card.append(placeholder);

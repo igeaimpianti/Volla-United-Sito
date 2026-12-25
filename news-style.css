@@ -155,10 +155,8 @@
 .news-carousel-slide img{cursor:default!important;-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important;-webkit-user-drag:auto!important;touch-action:auto!important}
 .news-carousel-track{touch-action:pan-x pan-y pinch-zoom!important}
 
-/* News archive previews fill only their existing thumbnail, not the article image. */
-.news-list .vu-home-news-card>img{object-fit:contain!important;object-position:center;width:100%;height:100%;min-height:0;max-height:none;min-width:0;align-self:stretch;contain:size;aspect-ratio:auto;background:#20151a}
-/* Preserve the entire cover. A softly blurred copy fills the surrounding thumbnail; no distortion, no crop of the foreground. */
-.news-list .vu-home-news-card>.vu-home-news-media{position:relative;isolation:isolate;width:100%;height:100%;min-height:0;max-height:none;min-width:0;align-self:stretch;contain:size;overflow:hidden;background:#20151a}
-.news-list .vu-home-news-media>.vu-home-news-blur{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(13px) brightness(.78) saturate(1.05);transform:scale(1.08);pointer-events:none;user-select:none;z-index:0}
-.news-list .vu-home-news-media>.vu-home-news-thumb{position:absolute;z-index:1;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;filter:none;background:transparent;max-height:none;min-height:0;display:block}
-
+/* Archive cover uses the complete image across its existing rectangle. */
+.news-list .vu-home-news-card>img{object-fit:fill!important;object-position:center;width:100%;height:100%;min-height:0;max-height:none;min-width:0;align-self:stretch;contain:size;aspect-ratio:auto;background:#20151a}
+.news-list .vu-home-news-card>.vu-home-news-media{position:relative;width:100%;height:100%;min-height:0;max-height:none;min-width:0;align-self:stretch;contain:size;overflow:hidden;background:#20151a}
+.news-list .vu-home-news-media>.vu-home-news-blur{display:none}
+.news-list .vu-home-news-media>.vu-home-news-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center;filter:none;background:transparent;max-height:none;min-height:0;display:block}

@@ -32,7 +32,7 @@ function publicationTime(item, className) {
 function archiveCard(item) {
   return '<a class="vu-home-news-card" href="' + escapeHtml(articlePath(item)) + '">' +
     (item.cover_url
-      ? '<div class="vu-home-news-media"><img class="vu-home-news-blur" src="' + escapeHtml(item.cover_url) + '" alt="" aria-hidden="true" loading="lazy"><img class="vu-home-news-thumb" src="' + escapeHtml(item.cover_url) + '" alt="' + escapeHtml(item.title) + '" loading="lazy"></div>'
+      ? '<div class="vu-home-news-media"><img class="vu-home-news-thumb" src="' + escapeHtml(item.cover_url) + '" alt="' + escapeHtml(item.title) + '" loading="lazy"></div>'
       : '<div class="vu-home-news-placeholder">VOLLA UNITED</div>') +
     '<div class="vu-home-news-copy"><span class="vu-home-news-date">' + escapeHtml(item.category || 'News') + '</span>' +
     publicationTime(item, 'vu-home-news-date') + '<h2>' + escapeHtml(item.title) + '</h2><p>' +

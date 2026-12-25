@@ -94,7 +94,12 @@ export function createNewsCarousel(sources, title='Articolo'){
   img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer(index)}});
  });
  if(photos.length===1)return outer;
+ outer.classList.add('news-carousel-multi');
  let position=0;
+ function fitActive(){const slide=slides[position],img=slide.querySelector('img');if(!img.naturalWidth||!viewport.clientWidth)return;const height=viewport.clientWidth*img.naturalHeight/img.naturalWidth;viewport.style.height=Math.ceil(height)+'px';}
+ for(const slide of slides)slide.querySelector('img').addEventListener('load',fitActive);
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(fitActive);observer.observe(viewport);}else window.addEventListener('resize',fitActive);
+ requestAnimationFrame(fitActive);
  const controls=document.createElement('div');controls.className='news-carousel-controls';
  const prev=document.createElement('button');prev.type='button';prev.className='news-carousel-arrow';prev.setAttribute('aria-label','Foto precedente');prev.textContent='‹';
  const count=document.createElement('span');count.className='news-carousel-count';count.setAttribute('aria-live','polite');
@@ -105,6 +110,7 @@ export function createNewsCarousel(sources, title='Articolo'){
   dot.onclick=()=>go(index);dots.append(dot);return dot;
  });
  function showStatus(){
+  fitActive();
   count.textContent=(position+1)+' / '+photos.length;
   prev.disabled=position===0;next.disabled=position===photos.length-1;
   dotButtons.forEach((dot,index)=>{dot.setAttribute('aria-current',String(index===position));dot.classList.toggle('active',index===position)});

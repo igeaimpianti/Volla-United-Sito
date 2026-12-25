@@ -1,5 +1,6 @@
 import {setArticleHref} from './news-schedule.js?v=1';
-import {createNewsCarousel} from './news-carousel.js?v=2';
+import {createNewsCarousel} from './news-carousel.js?v=20261225-fit';
+import {attachmentSection} from './news-attachments.js?v=1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const root=document.getElementById('news');
@@ -10,7 +11,7 @@ const query=pageSlug||params.get('articolo')||params.get('id');
 const selectedCategory=params.get('categoria');
 document.body.classList.toggle('article-view',Boolean(query));
 const columns='id,slug,title,excerpt,content,cover_url,image_urls,category,published_at,created_at,updated_at';
-let request=db.from('news_articles').select(columns).eq('published',true);
+let request=db.from('news_articles').select(columns+(query?',attachments':'')).eq('published',true);
 if(query){
  const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
  request=uuid.test(query)?request.or('slug.eq.'+query+',id.eq.'+query):request.eq('slug',query);
@@ -36,6 +37,7 @@ else if(query){
   const carousel=createNewsCarousel([item.cover_url,...(item.image_urls||[])],item.title);
   if(carousel)root.append(carousel);
   const text=document.createElement('div');text.className='bodycopy';text.textContent=item.content;root.append(text);
+  const attachments=attachmentSection(db,item.attachments,{articleId:item.id});if(attachments)root.append(attachments);
   const sharing=document.createElement('section');sharing.className='news-share';sharing.setAttribute('aria-label','Condividi questo articolo');
   const shareTitle=document.createElement('h2');shareTitle.textContent='CONDIVIDI LA NOTIZIA';sharing.append(shareTitle);
   const links=document.createElement('div');links.className='news-share-actions';

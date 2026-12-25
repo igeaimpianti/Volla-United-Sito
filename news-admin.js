@@ -1,4 +1,4 @@
-import {createNewsCarousel} from './news-carousel.js?v=20261225-fit';
+import {createNewsCarousel} from './news-carousel.js?v=20261225-native';
 import {BUCKET,MAX_FILES,fileInfo,fileSize,validAttachments,uploadAttachments,attachmentSection} from './news-attachments.js?v=1';
 import {romeInput,fromRomeInput,publicationState,publicationFor,formatRome} from './news-schedule.js?v=1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';

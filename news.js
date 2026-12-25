@@ -1,5 +1,5 @@
 import {setArticleHref} from './news-schedule.js?v=1';
-import {createNewsCarousel} from './news-carousel.js?v=20261225-fit';
+import {createNewsCarousel} from './news-carousel.js?v=20261225-native';
 import {attachmentSection} from './news-attachments.js?v=1';
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const db=createClient('https://ceitsxrbpabphfplahve.supabase.co',"sb_publishable_NVDBiMpRUshpXEEV8viKRg_pw6bVV8b",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});

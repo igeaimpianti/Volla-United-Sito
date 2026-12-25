@@ -114,8 +114,8 @@
 @media(max-width:520px){.news-share-link.copy-link{width:46px;height:46px;min-width:46px;min-height:46px}.news-share-actions{gap:6px}}
 
 /* Prevent iOS Safari's rapid-tap page zoom on gallery controls only. */
-.news-carousel-arrow,.news-carousel-dot,.news-carousel-slide img,.news-carousel-track{touch-action:manipulation}
-.news-carousel-slide img{cursor:zoom-in}
+.news-carousel-arrow,.news-carousel-dot{touch-action:manipulation}
+.news-carousel-slide img{cursor:default;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;-webkit-user-drag:auto}
 .news-lightbox{position:fixed;inset:0;z-index:99999;background:rgba(7,7,10,.97);display:flex;align-items:center;justify-content:center;color:#fff;touch-action:manipulation}
 .news-lightbox-top{position:absolute;top:0;left:0;right:0;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(#0009,transparent)}
 .news-lightbox-actions{display:flex;align-items:center;gap:10px}
@@ -150,3 +150,7 @@
 
 /* Article media follows the visible photo instead of a fixed square. */
 .news-carousel-track{align-items:flex-start;height:auto;transition:height .18s ease;touch-action:pan-x pan-y!important}.news-carousel-slide{aspect-ratio:auto!important;height:auto;align-items:flex-start}.news-carousel-slide img{height:auto!important;max-height:none;object-fit:contain;touch-action:pan-x pan-y!important}.news-carousel:not(.news-carousel-multi) .news-carousel-track{overflow:hidden}.news-preview-cover,.single .cover{aspect-ratio:auto!important;height:auto!important;object-fit:contain}.news-attachments{margin:28px 0 34px;border:1px solid #49414a;background:#202025;border-radius:16px;padding:18px;color:#fff}.news-attachments h2{margin:0 0 14px;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:#fff}.news-attachment-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff1b;min-width:0}.news-attachment-icon{flex:0 0 46px;min-height:44px;background:#a11630;border-radius:8px;display:grid;place-items:center;font-size:10px;font-weight:850;color:white;letter-spacing:.04em}.news-attachment-info{min-width:0;flex:1}.news-attachment-info strong{display:block;font-size:15px;overflow-wrap:anywhere;line-height:1.35}.news-attachment-info small{color:#c3bec6;font-size:12px}.news-attachment-download{flex:none;padding:10px 12px;border:0;border-radius:9px;background:#ce2141;font-weight:750;color:#fff;cursor:pointer;min-height:44px}.news-attachment-download:disabled{opacity:.6}.news-attachments-editor{padding:10px 12px;border:1px solid #ccc;border-radius:10px;margin-top:8px}.news-attachments-editor .news-attachment-row{border-color:#ccc;color:inherit}.news-attachments-editor small{color:#69636a}.news-attachments-editor button{border:1px solid #bbb;border-radius:8px;padding:8px;background:#fff;color:#8d1325}.news-attachments-editor:empty{display:none}@media(max-width:480px){.news-attachments{padding:13px}.news-attachment-row{gap:9px}.news-attachment-icon{flex-basis:36px;font-size:9px}.news-attachment-download{padding:8px 9px;font-size:12px}.news-attachment-info strong{font-size:13px}}
+
+/* Let Safari handle a long press on plain news photos. */
+.news-carousel-slide img{cursor:default!important;-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important;-webkit-user-drag:auto!important;touch-action:auto!important}
+.news-carousel-track{touch-action:pan-x pan-y pinch-zoom!important}

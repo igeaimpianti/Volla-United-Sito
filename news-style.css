@@ -154,3 +154,6 @@
 /* Let Safari handle a long press on plain news photos. */
 .news-carousel-slide img{cursor:default!important;-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important;-webkit-user-drag:auto!important;touch-action:auto!important}
 .news-carousel-track{touch-action:pan-x pan-y pinch-zoom!important}
+
+/* News archive previews fill only their existing thumbnail, not the article image. */
+.news-list .vu-home-news-card>img{object-fit:cover!important;object-position:center;width:100%;height:100%;min-height:0;max-height:none;min-width:0;align-self:stretch;contain:size;aspect-ratio:auto;background:transparent}

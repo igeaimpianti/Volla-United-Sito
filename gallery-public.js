@@ -1,7 +1,49 @@
-import {database,$,node,eventDate,photoImage,allRows} from './gallery-common.js?v=1';
+import {database,$,node,eventDate,allRows} from './gallery-common.js?v=1';
 const db=database(false),grid=$('vg-album-grid'),photosGrid=$('vg-photos'),dialog=$('vg-viewer');
 let albums=[],shown=24,album=null,photos=[],loaded=0,active=0,run=0;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Keep signed links in memory only, with a margin before expiry.
+const links=new Map();
+function source(path){
+ const entry=links.get(path);
+ if(entry?.until>Date.now())return entry.url;
+ for(const [key,item] of links)if(item.until<=Date.now())links.delete(key);
+ const url=db.storage.from('volla-gallery').createSignedUrl(path,180).then(({data,error})=>{
+  if(error||!data?.signedUrl)throw Error('Foto non disponibile');
+  return data.signedUrl;
+ }).catch(error=>{if(links.get(path)?.url===url)links.delete(path);throw error});
+ links.set(path,{until:Date.now()+150000,url});
+ return url;
+}
+const nearby=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.isIntersecting)e.target.prepare();
+},{rootMargin:'240px'}):null;
+function photoImage(client,path,alt){
+ const img=node('img','vg-loading');img.alt=alt;img.decoding='async';
+ let pending;
+ img.prepare=(priority=false)=>{
+  nearby?.unobserve(img);
+  if(priority)img.fetchPriority='high';
+  if(!pending)pending=(async()=>{
+   for(let attempt=0;attempt<2;attempt++){
+    if(!path)break;
+    try{
+     img.src=await source(path);
+     await img.decode();
+     img.className='vg-ready';return true;
+    }catch{links.delete(path)}
+   }
+   img.className='vg-failed';img.alt='Foto non disponibile';pending=null;return false;
+  })();
+  return pending;
+ };
+ if(nearby)nearby.observe(img);else void img.prepare();
+ return img;
+}
+function clearImages(box){
+ box.querySelectorAll('img').forEach(img=>nearby?.unobserve(img));
+ box.replaceChildren();
+}
 function card(a){
  const button=node('button','vg-album');button.type='button';
  const cover=node('div','vg-cover'),count=node('span','vg-count',a.photo_count+' foto');cover.append(photoImage(db,a.cover_path,'Copertina: '+a.title),count);
@@ -18,7 +60,7 @@ function year(a){
 }
 season.onchange=()=>{shown=24;list()};
 function list(){
- const category=$('vg-filter').value,list=albums.filter(a=>(!category||a.category===category)&&(!season.value||season.value===year(a)));grid.replaceChildren(...list.slice(0,shown).map(card));$('vg-more-albums').hidden=list.length<=shown;
+ const category=$('vg-filter').value,list=albums.filter(a=>(!category||a.category===category)&&(!season.value||season.value===year(a)));clearImages(grid);grid.replaceChildren(...list.slice(0,shown).map(card));$('vg-more-albums').hidden=list.length<=shown;
  $('vg-list-status').textContent=list.length?'':'Non ci sono ancora album pubblicati per questa selezione. I nuovi ricordi saranno qui.';
 }
 async function loadAlbums(){
@@ -32,7 +74,7 @@ async function loadAlbums(){
 }
 async function openAlbum(id,push){
  const a=albums.find(x=>x.id===id);if(!a){$('vg-list-status').textContent='Questo album non è disponibile o non è più pubblicato.';return}
- const token=++run;album=a;photos=[];loaded=0;photosGrid.replaceChildren();$('vg-albums').hidden=true;$('vg-detail').hidden=false;
+ const token=++run;album=a;photos=[];loaded=0;clearImages(photosGrid);$('vg-albums').hidden=true;$('vg-detail').hidden=false;
  $('vg-album-meta').textContent=a.category+' · '+eventDate(a.event_date)+' · '+a.photo_count+' foto';$('vg-album-title').textContent=a.title;$('vg-album-description').textContent=a.description||'';
  $('vg-photo-status').textContent='Caricamento foto…';$('vg-more-photos').hidden=true;
  if(push){const u=new URL(location.href);u.searchParams.set('album',id);history.pushState(null,'',u)}
@@ -48,7 +90,7 @@ async function morePhotos(token=run){
  }catch{if(token===run)$('vg-photo-status').textContent='Impossibile caricare le foto. Riprova.'}
  finally{btn.disabled=false}
 }
-function back(push=true){run++;album=null;photos=[];photosGrid.replaceChildren();if(dialog.open)dialog.close();$('vg-detail').hidden=true;$('vg-albums').hidden=false;
+function back(push=true){run++;album=null;photos=[];clearImages(photosGrid);if(dialog.open)dialog.close();$('vg-detail').hidden=true;$('vg-albums').hidden=false;
  if(push){const u=new URL(location.href);u.searchParams.delete('album');history.pushState(null,'',u)}$('vg-albums').scrollIntoView({block:'start'})}
 const share=node('button','vg-btn','Condividi album');
 $('vg-back').after(share);
@@ -59,6 +101,14 @@ share.onclick=async()=>{
   else{await navigator.clipboard.writeText(url);share.textContent='Link copiato';setTimeout(()=>share.textContent='Condividi album',1800)}
  }catch(e){if(e.name!=='AbortError')prompt('Copia il link',url)}
 };
+let frame=0;
+const stage=$('vg-view-image'),caption=node('div','vg-caption'),notice=node('button','vg-retry','Riprova');
+notice.hidden=true;notice.onclick=()=>view(active);
+stage.after(notice,caption);
+dialog.addEventListener('close',()=>{
+ if(dialog.open)return;
+ frame++;stage.replaceChildren();dialog.style.removeProperty('--progress');
+});
 async function view(index){if(!photos.length)return;
  if(index===loaded&&!$('vg-more-photos').hidden){
   const token=run;
@@ -66,9 +116,23 @@ async function view(index){if(!photos.length)return;
   await morePhotos(token);
   if(token!==run||!dialog.open||index>=loaded||active!==index-1)return;
  }
- active=(index+photos.length)%photos.length;const p=photos[active];$('vg-counter').textContent=(active+1)+' / '+album.photo_count;
- $('vg-view-image').replaceChildren(photoImage(db,p.object_path,album.title+' · Foto '+(active+1),true));$('vg-prev').hidden=photos.length<2;$('vg-next').hidden=photos.length<2;
+ active=(index+photos.length)%photos.length;const ticket=++frame,i=active;
+ const images=photosGrid.querySelectorAll('img'),img=images[i];
+ $('vg-prev').hidden=photos.length<2;$('vg-next').hidden=photos.length<2;
+ notice.hidden=true;caption.textContent=album.title;
  if(!dialog.open)dialog.showModal();
+ stage.setAttribute('aria-busy','true');
+ const ready=await img.prepare(true);
+ if(ticket!==frame||!dialog.open)return;
+ stage.setAttribute('aria-busy','false');
+ $('vg-counter').textContent=(i+1)+' / '+album.photo_count;
+ dialog.style.setProperty('--progress',100*(i+1)/album.photo_count+'%');
+ if(!ready){stage.replaceChildren();notice.hidden=false;return}
+ const full=img.cloneNode(false);full.className='vg-full';
+ stage.replaceChildren(full);
+ if(!navigator.connection?.saveData){
+  images[i+1]?.prepare();images[i-1]?.prepare();
+ }
 }
 $('vg-filter').onchange=()=>{shown=24;list()};$('vg-more-albums').onclick=()=>{shown+=24;list()};$('vg-more-photos').onclick=()=>morePhotos();$('vg-back').onclick=()=>back();$('vg-close').onclick=()=>dialog.close();$('vg-prev').onclick=()=>view(active-1);$('vg-next').onclick=()=>view(active+1);
 dialog.addEventListener('keydown',e=>{if(e.key==='ArrowRight')view(active+1);if(e.key==='ArrowLeft')view(active-1)});dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});

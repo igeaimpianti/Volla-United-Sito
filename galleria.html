@@ -48,6 +48,37 @@ body:has(.vg-viewer[open]){overflow:hidden}
 .vg-cover img,.vg-photo img{transition:transform .4s}
 .vg-album:hover img,.vg-photo:hover img{transform:scale(1.045)}
 }
+ 
+.vg-public .vg-outline{background:#171217;border-color:#ffffff50;color:#fff}
+.vg-public .vg-loading{opacity:0}
+.vg-public .vg-failed{color:white;font:14px Arial}
+.vg-public .vg-photo,.vg-public .vg-cover{background:linear-gradient(125deg,#21151c,#40101d,#1d1319)}
+#vg-viewer{padding:0;overflow:hidden;background:radial-gradient(ellipse at 85% -12%,#750722,transparent 49%),radial-gradient(ellipse at 0% 112%,#620319,transparent 50%),#080508;color:white}
+#vg-viewer::backdrop{background:#080508}
+#vg-viewer .vg-view-top,#vg-viewer .vg-view-bottom{margin:0 auto;width:min(100%,1080px);box-sizing:border-box;padding:12px 18px}
+#vg-viewer .vg-view-top{padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid #ffffff20}
+.vg-club{display:flex;align-items:center;gap:10px;font:normal 21px 'United Display',Impact,sans-serif;letter-spacing:.025em}
+.vg-club img{width:30px;height:40px;object-fit:contain}
+#vg-counter{margin-left:auto;font:700 14px Arial;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#vg-viewer button{border-radius:50%;width:46px;height:46px;background:#14060da8;border:1px solid #ffffff55;color:white;display:grid;place-items:center;padding:0;cursor:pointer}
+#vg-viewer button:focus-visible{outline:2px solid white;outline-offset:3px}
+#vg-viewer #vg-close,#vg-viewer button:active{background:#c60830;border-color:#ff4562}
+#vg-viewer .vg-view-image{margin:0;position:relative}
+#vg-viewer .vg-full{object-fit:contain;display:block}
+#vg-view-image[aria-busy=true]:after{content:'';position:absolute;width:26px;height:26px;border:3px solid #ffffff50;border-top-color:#ff1747;border-radius:50%;animation:vg-turn .8s linear infinite}
+@keyframes vg-turn{to{transform:rotate(360deg)}}
+.vg-caption{width:min(90%,720px);margin:14px auto 0;text-align:center;font:700 13px/1.45 Arial;letter-spacing:.045em;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#vg-viewer .vg-view-bottom{padding-bottom:max(16px,env(safe-area-inset-bottom));gap:20px}
+.vg-view-bottom:before{content:'';height:3px;flex:1;background:linear-gradient(90deg,#ff1746 var(--progress,0%),#ffffff38 0)}
+#vg-prev{order:-1}
+#vg-viewer .vg-retry{position:absolute;top:45%;left:50%;transform:translateX(-50%);width:110px;border-radius:30px}
+@media(max-height:500px){
+#vg-viewer .vg-view-top,#vg-viewer .vg-view-bottom{position:absolute;z-index:2;width:auto;right:0}
+#vg-viewer .vg-view-bottom{bottom:0;left:0;pointer-events:none}
+#vg-viewer button{pointer-events:auto}
+#vg-viewer .vg-caption,#vg-viewer .vg-club,.vg-view-bottom:before,#vg-counter{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.vg-ready{animation:vg-in .16s ease-out}@keyframes vg-in{from{opacity:.55}to{opacity:1}}}
 </style></head><body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <div class="vu-common-header"><div class="utility"><div class="shell"><span>VOLLA · NAPOLI</span><span>IL CALCIO È UNA STORIA DA VIVERE INSIEME</span><a href="https://app.vollaunitedacademy.com/" target="_blank" rel="noopener">AREA GENITORI & MISTER</a></div></div>
@@ -55,7 +86,7 @@ body:has(.vg-viewer[open]){overflow:hidden}
 <main id="contenuto" class="vg-public">
 
 <section class="vg-inner vg-content"><div id="vg-albums"><div class="vg-heading"><div><p class="vg-kicker">Volla United · Fotogallery</p><h1>Momenti <em>rossoneri</em></h1></div><select id="vg-filter" aria-label="Filtra gli album per categoria"><option value="">Tutte le categorie</option></select></div><div id="vg-album-grid" class="vg-album-grid"></div><p id="vg-list-status" class="vg-status" role="status">Caricamento album…</p><button id="vg-more-albums" class="vg-btn vg-outline" hidden>Mostra altri album</button></div>
-<div id="vg-detail" hidden><button id="vg-back" class="vg-btn vg-outline">‹ Tutti gli album</button><div class="vg-detail-head"><p id="vg-album-meta" class="vg-kicker"></p><h2 id="vg-album-title"></h2><p id="vg-album-description"></p></div><div id="vg-photos" class="vg-photo-grid"></div><p id="vg-photo-status" class="vg-status" role="status"></p><button id="vg-more-photos" class="vg-btn vg-outline" hidden>Mostra altre foto</button></div></section>
-<dialog class="vg-viewer" id="vg-viewer" aria-label="Visualizzatore foto"><div class="vg-view-top"><span id="vg-counter"></span><button type="button" id="vg-close" aria-label="Chiudi foto">×</button></div><div class="vg-view-image" id="vg-view-image"></div><div class="vg-view-bottom"><button id="vg-prev" aria-label="Foto precedente">‹</button><button id="vg-next" aria-label="Foto successiva">›</button></div></dialog>
+<div id="vg-detail" hidden><button id="vg-back" class="vg-btn vg-outline">← Tutti gli album</button><div class="vg-detail-head"><p id="vg-album-meta" class="vg-kicker"></p><h2 id="vg-album-title"></h2><p id="vg-album-description"></p></div><div id="vg-photos" class="vg-photo-grid"></div><p id="vg-photo-status" class="vg-status" role="status"></p><button id="vg-more-photos" class="vg-btn vg-outline" hidden>Mostra altre foto</button></div></section>
+<dialog class="vg-viewer" id="vg-viewer" aria-label="Visualizzatore foto"><div class="vg-view-top"><div class="vg-club"><img src="/assets/logo.webp" alt="">VOLLA UNITED</div><span id="vg-counter" aria-live="polite"></span><button type="button" id="vg-close" aria-label="Chiudi foto">×</button></div><div class="vg-view-image" id="vg-view-image"></div><div class="vg-view-bottom"><button id="vg-prev" aria-label="Foto precedente">‹</button><button id="vg-next" aria-label="Foto successiva">›</button></div></dialog>
 </main><footer class="vg-footer"><img src="/assets/logo.webp" alt="" width="36" height="48"><span>© Volla United Academy · Galleria fotografica</span><a href="/">Torna alla home</a></footer>
-<script>(function(){const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks');if(!menu||!nav)return;function close(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});nav.addEventListener('click',e=>{if(e.target.closest('a'))close()})})();</script><script src="/youth-navigation.js?v=20261224-gallery"></script><script type="module" src="/gallery-public.js?v=261229"></script></body></html>
+<script>(function(){const menu=document.querySelector('#menu'),nav=document.querySelector('#navlinks');if(!menu||!nav)return;function close(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});nav.addEventListener('click',e=>{if(e.target.closest('a'))close()})})();</script><script src="/youth-navigation.js?v=20261224-gallery"></script><script type="module" src="/gallery-public.js?v=261229b"></script></body></html>
